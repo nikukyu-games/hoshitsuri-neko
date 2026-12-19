@@ -916,8 +916,11 @@ Object.values(BGM.tr).forEach(a=>{a.loop=true;a.preload='auto';a.volume=0});
 BGM.volOk=(()=>{try{const a=new Audio();a.volume=.5;return Math.abs(a.volume-.5)<.01}catch(e){return false}})();
 function bgmOn(){return SV.bgm!==false}
 function bgmTick(dt){if(!BGM.ok)return;const want=!bgmOn()||document.hidden?null:($('lure').classList.contains('on')?'gacha':'lake');
- for(const[k,a]of Object.entries(BGM.tr)){const tgt=k===want?BGM.vol:0;if(!BGM.volOk){if(tgt>0){if(a.paused)a.play().catch(()=>{})}else if(!a.paused){a.pause();if(k==='gacha')a.currentTime=0}continue}if(tgt>0&&a.paused){a.play().catch(()=>{})}const v=a.volume+(tgt-a.volume)*Math.min(1,dt*3);a.volume=Math.max(0,Math.min(1,Math.abs(v-tgt)<.01?tgt:v));if(tgt===0&&a.volume===0&&!a.paused){a.pause();if(k==='gacha')a.currentTime=0}}}
-function bgmUnlock(){if(BGM.ok)return;BGM.ok=true;if(bgmOn()){const a=BGM.tr.lake;a.play().catch(()=>{BGM.ok=false})}}
+ if(want!==BGM.cur){BGM.cur=want;for(const[k,a]of Object.entries(BGM.tr)){if(k===want){a.volume=BGM.volOk?0:1;a.play().catch(()=>{})}else{a.pause();if(k==='gacha')try{a.currentTime=0}catch(e){}}}}
+ if(want&&BGM.tr[want].paused&&performance.now()-(BGM.rt||0)>1500){BGM.rt=performance.now();BGM.tr[want].play().catch(()=>{})}
+ if(want&&BGM.volOk){const a=BGM.tr[want];if(a.volume<BGM.vol)a.volume=Math.min(BGM.vol,a.volume+dt*.8)}
+ for(const[k,a]of Object.entries(BGM.tr))if(k!==want&&!a.paused)a.pause()}
+function bgmUnlock(){if(BGM.ok)return;BGM.ok=true;BGM.cur=undefined;bgmTick(0)}
 ['pointerdown','touchend','keydown'].forEach(ev=>window.addEventListener(ev,bgmUnlock,{passive:true}));
 function refreshBgmBtn(){$('bBgm').classList.toggle('off',!bgmOn())}
 $('bBgm').onclick=()=>{SV.bgm=!bgmOn();save();refreshBgmBtn();bgmUnlock();msg(bgmOn()?'BGMをオンにした':'BGMをオフにした',1000)};
@@ -1175,8 +1178,8 @@ function doSpin(gem){
   $('gMsg').textContent=`${'★'.repeat(L.r)} ${L.name}！`+(isNew?((isRod?SV.rod:SV.equip)===L.id?' さっそく装備した':' 下の一覧から持ちかえられます'):` （かぶり：${back}コイン返ってきた）`);chime(L.r+1);spinning=false;machine(isRod,false);renderLures();refreshHud()},2800);
 }
 document.querySelectorAll('#gTabs button').forEach(b=>b.onclick=()=>{if(spinning)return;gm=b.dataset.m;$('gMsg').textContent=gm==='rod'?'竿を変えると、釣れやすさが変わります':'ルアーを変えると、釣れ方が変わります';renderLures()});
-$('bLure').onclick=()=>{if(state==='reel')return;$('lure').classList.add('on');$('gMsg').textContent=gm==='rod'?'竿を変えると、釣れやすさが変わります':'ルアーを変えると、釣れ方が変わります';renderLures()};
-$('lClose').onclick=$('lBack').onclick=()=>$('lure').classList.remove('on');
+$('bLure').onclick=()=>{if(state==='reel')return;$('lure').classList.add('on');bgmTick(0);$('gMsg').textContent=gm==='rod'?'竿を変えると、釣れやすさが変わります':'ルアーを変えると、釣れ方が変わります';renderLures()};
+$('lClose').onclick=$('lBack').onclick=()=>{$('lure').classList.remove('on');bgmTick(0)};
 $('lure').addEventListener('click',e=>{if(e.target===$('lure'))$('lure').classList.remove('on')});
 
 
