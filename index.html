@@ -250,6 +250,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="svrow"><span>クラウドの最後のセーブ</span><b id="svLast"></b></div>
   <div class="svrow"><span>この端末の最後のセーブ</span><b id="svLocal"></b></div>
   <button class="btn" id="svNow">今すぐセーブ</button>
+  <button class="btn sub" id="svGoogle" hidden>Googleでログイン（ほかの端末とつなぐ）</button>
+  <p id="svGoogleNote" hidden style="margin:0;font-size:12px;color:#6a6e98">ログインすると、スマホとパソコンなど、ちがう端末でも同じデータで遊べます。</p>
   <div id="svMsg"></div>
   <h3>引き継ぎコード</h3>
   <p style="margin:0;font-size:13px;color:#6a6e98">別の端末やブラウザに移すときや、念のための保管に使います。</p>
@@ -967,17 +969,31 @@ function timeout(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>
 const FBC={apiKey:"AIzaSyBjAzW1f0wIG4GwT_XEctFX3UZIo_hEMF8",authDomain:"hoshitsuri-neko.firebaseapp.com",projectId:"hoshitsuri-neko",storageBucket:"hoshitsuri-neko.firebasestorage.app",messagingSenderId:"806053917941",appId:"1:806053917941:web:351d033ca362e3504841bc"};
 async function fbInit(){try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
  const [A,Au,F]=await timeout(Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]),9000);
- const app=A.initializeApp(FBC),auth=Au.getAuth(app);const cred=await timeout(Au.signInAnonymously(auth),9000);
- RK.fb={F,fs:F.getFirestore(app)};RK.uid=cred.user.uid;RK.db='fb';return true}catch(e){console.warn('Firebaseにつながりません',e);return false}}
+ const app=A.initializeApp(FBC),auth=Au.getAuth(app);try{await timeout(auth.authStateReady(),6000)}catch(e){}
+ let user=auth.currentUser;if(!user){const cred=await timeout(Au.signInAnonymously(auth),9000);user=cred.user}
+ RK.fb={F,fs:F.getFirestore(app)};RK.fbx={Au,auth};RK.uid=user.uid;RK.db='fb';return true}catch(e){console.warn('Firebaseにつながりません',e);return false}}
 async function rkFetch(){
  if(RK.db==='fb'){const{F,fs}=RK.fb,out=[];for(const w of[curWeek(),lastWeekId()]){const sn=await F.getDocs(F.query(F.collection(fs,'rank',w,'players'),F.orderBy('best','desc'),F.limit(100)));sn.forEach(d=>out.push(Object.assign({},d.data(),{id:d.id,week:w})))}return out}
  const snap=await RK.db.collection('rank').limit(1000).get();return snap.docs.map(d=>Object.assign({id:d.id},d.data()))}
 function rkPut(doc){
  if(RK.db==='fb'){const{F,fs}=RK.fb;const d={name:doc.name,icon:doc.icon,best:doc.best,sp:doc.sp,r:doc.r,shiny:!!doc.shiny,at:Date.now()};RK.q=RK.q.then(()=>F.setDoc(F.doc(fs,'rank',doc.week||curWeek(),'players',RK.uid),d)).catch(e=>console.warn(e));return}
  RK.q=RK.q.then(()=>RK.db.doc('rank/'+RK.uid).set(doc)).catch(()=>{})}
+function fbSaveDb(){const{F,fs}=RK.fb;return{fb:true,doc:()=>{const ref=F.doc(fs,'saves',RK.uid);return{
+ get:async()=>{const s=await F.getDoc(ref);if(!s.exists())return{exists:false,data:()=>null};const d=s.data();let sv=null;try{sv=JSON.parse(d.svj)}catch(e){}return{exists:true,data:()=>({sv,at:d.at})}},
+ set:d=>F.setDoc(ref,{svj:JSON.stringify(d.sv),at:d.at,v:1})}}}}
+function fbUserLabel(){const u=RK.fbx&&RK.fbx.auth.currentUser;if(!u)return'';return u.isAnonymous?'':(u.displayName||u.email||'Google')}
+async function fbGoogle(){if(!RK.fbx)return;const{Au,auth}=RK.fbx;const prov=new Au.GoogleAuthProvider();$('svMsg').textContent='Googleにログインしています…';
+ try{await Au.linkWithPopup(auth.currentUser,prov);$('svMsg').textContent='Googleアカウントとつなぎました。ほかの端末でも同じGoogleでログインすると、続きから遊べます。';cloudQueue(true);saveUI()}
+ catch(e){if(e&&e.code==='auth/credential-already-in-use'){try{const cred=Au.GoogleAuthProvider.credentialFromError(e);const r=await Au.signInWithCredential(auth,cred);RK.uid=r.user.uid;CS.uid=r.user.uid;CS.db=fbSaveDb();
+   const snap=await CS.db.doc().get();const d=snap.exists?snap.data():null;
+   if(d&&d.sv&&confirm(`このGoogleアカウントには、別の端末のセーブがあります（コイン${d.sv.coins||0}・図鑑${Object.keys(d.sv.caught||{}).length}種類）。読みこみますか？\n（「キャンセル」なら、いまの端末のデータでクラウドを上書きします）`)){adoptSV(d.sv);CS.last=d.at;$('svMsg').textContent='Googleアカウントのセーブを読みこみました。'}
+   else{cloudQueue(true);$('svMsg').textContent='Googleアカウントにログインしました。いまのデータをクラウドに保存します。'}
+   RK.my=null;rankLoad();saveUI()}catch(e2){$('svMsg').textContent='ログインできませんでした。もう一度ためしてください。'}}
+  else if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'))$('svMsg').textContent='ログインをやめました。';
+  else $('svMsg').textContent='ログインできませんでした（'+(e&&e.code||'エラー')+'）。'}}
 async function rankInit(){
  try{const c=window.claude;if(c&&c.use){const db=await c.use('db'),us=await c.use('user');const uid=us&&await us.id();if(db&&uid){RK.cdb=db;RK.cuid=uid;cloudInit(db,uid)}}}catch(e){}
- if(await fbInit()){await rankLoad();claimReward();return}
+ if(await fbInit()){if(!CS.db)cloudInit(fbSaveDb(),RK.uid);await rankLoad();claimReward();return}
  if(RK.cdb){RK.db=RK.cdb;RK.uid=RK.cuid;await rankLoad();claimReward();return}
  RK.off=true;if($('rankOv').classList.contains('on'))renderRank()
 }
@@ -1055,8 +1071,10 @@ async function cloudInit(db,uid){
 }
 const hhmm=t=>{if(!t)return'まだ';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 function saveUI(){if(!$('saveOv'))return;
- $('svCloud').textContent=CS.db?(CS.on?'自動セーブ中（Claudeのクラウド）':'クラウドにつながっていません'):'このページではクラウドセーブが使えません（端末の中にだけ保存）';
+ const fbc=CS.db&&CS.db.fb,gl=fbUserLabel();$('svCloud').textContent=CS.db?(CS.on?(fbc?(gl?`自動セーブ中（Firebase・${gl}）`:'自動セーブ中（Firebase・この端末だけ）'):'自動セーブ中（Claudeのクラウド）'):'クラウドにつながっていません'):'このページではクラウドセーブが使えません（端末の中にだけ保存）';
+ {const b=$('svGoogle');if(b){b.hidden=!(fbc&&!gl);$('svGoogleNote').hidden=b.hidden}}
  $('svLast').textContent=hhmm(CS.db?CS.last:SV.savedAt);$('svLocal').textContent=hhmm(SV.savedAt)}
+$('svGoogle').onclick=()=>fbGoogle();
 function makeCode(){return 'HTN1'+btoa(unescape(encodeURIComponent(JSON.stringify(SV))))}
 function readCode(c){c=(c||'').trim();if(!c.startsWith('HTN1'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));if(!o||typeof o!=='object'||typeof o.coins!=='number')throw 0;return o}
 $('bSave').onclick=()=>{if(state==='reel'||state==='bite')return;$('svMsg').textContent='';$('svIn').value='';$('svConfirm').hidden=true;saveUI();$('saveOv').classList.add('on')};
