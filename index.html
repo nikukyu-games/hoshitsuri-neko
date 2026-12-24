@@ -963,15 +963,27 @@ const okIcon=k=>typeof k==='string'&&(/^cat[23]?$/.test(k)||/^(sp|ic)\d\d$/.test
 function iconSrc(k){if(!okIcon(k))k='ic01';const c=ICONS.find(x=>x.k===k);return c?c.src:`img/sp/${k}.webp`}
 const myIcon=()=>okIcon(SV.icon)?SV.icon:'ic01';
 function timeout(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))])}
+// ランキングは Firebase（Firestore）に保存。つながらないときは Claude のデータベースを使う
+const FBC={apiKey:"AIzaSyBjAzW1f0wIG4GwT_XEctFX3UZIo_hEMF8",authDomain:"hoshitsuri-neko.firebaseapp.com",projectId:"hoshitsuri-neko",storageBucket:"hoshitsuri-neko.firebasestorage.app",messagingSenderId:"806053917941",appId:"1:806053917941:web:351d033ca362e3504841bc"};
+async function fbInit(){try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
+ const [A,Au,F]=await timeout(Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]),9000);
+ const app=A.initializeApp(FBC),auth=Au.getAuth(app);const cred=await timeout(Au.signInAnonymously(auth),9000);
+ RK.fb={F,fs:F.getFirestore(app)};RK.uid=cred.user.uid;RK.db='fb';return true}catch(e){console.warn('Firebaseにつながりません',e);return false}}
+async function rkFetch(){
+ if(RK.db==='fb'){const{F,fs}=RK.fb,out=[];for(const w of[curWeek(),lastWeekId()]){const sn=await F.getDocs(F.query(F.collection(fs,'rank',w,'players'),F.orderBy('best','desc'),F.limit(100)));sn.forEach(d=>out.push(Object.assign({},d.data(),{id:d.id,week:w})))}return out}
+ const snap=await RK.db.collection('rank').limit(1000).get();return snap.docs.map(d=>Object.assign({id:d.id},d.data()))}
+function rkPut(doc){
+ if(RK.db==='fb'){const{F,fs}=RK.fb;const d={name:doc.name,icon:doc.icon,best:doc.best,sp:doc.sp,r:doc.r,shiny:!!doc.shiny,at:Date.now()};RK.q=RK.q.then(()=>F.setDoc(F.doc(fs,'rank',doc.week||curWeek(),'players',RK.uid),d)).catch(e=>console.warn(e));return}
+ RK.q=RK.q.then(()=>RK.db.doc('rank/'+RK.uid).set(doc)).catch(()=>{})}
 async function rankInit(){
- try{const c=window.claude;if(!c||!c.use){RK.off=true;return}
-  const db=await c.use('db');const us=await c.use('user');if(!db||!us){RK.off=true;return}
-  const uid=await us.id();if(!uid){RK.off=true;return}
-  RK.db=db;RK.uid=uid;cloudInit(db,uid);await rankLoad();claimReward()}catch(e){RK.off=!RK.db}
+ try{const c=window.claude;if(c&&c.use){const db=await c.use('db'),us=await c.use('user');const uid=us&&await us.id();if(db&&uid){RK.cdb=db;RK.cuid=uid;cloudInit(db,uid)}}}catch(e){}
+ if(await fbInit()){await rankLoad();claimReward();return}
+ if(RK.cdb){RK.db=RK.cdb;RK.uid=RK.cuid;await rankLoad();claimReward();return}
+ RK.off=true;if($('rankOv').classList.contains('on'))renderRank()
 }
 async function rankLoad(){
  if(!RK.db)return;
- try{const snap=await timeout(RK.db.collection('rank').limit(1000).get(),10000);RK.all=snap.docs.map(d=>Object.assign({id:d.id},d.data()));RK.my=RK.all.find(x=>x.id===RK.uid)||null;RK.ready=true}catch(e){}
+ try{RK.all=await timeout(rkFetch(),10000);RK.my=RK.all.find(x=>x.id===RK.uid&&(RK.db!=='fb'||x.week===curWeek()))||null;RK.ready=true}catch(e){console.warn(e)}
  if($('rankOv').classList.contains('on'))renderRank();
 }
 function board(w){
@@ -984,10 +996,10 @@ function submitRank(sp,size,shiny){
  if(size<=cur)return;
  const last=my?(my.week===cw?(my.last||null):{week:my.week,best:my.best,sp:my.sp,r:my.r,name:my.name,shiny:!!my.shiny}):null;
  const doc={name:catName(),icon:myIcon(),week:cw,best:size,sp:sp.name,r:sp.r,shiny:!!shiny,at:Date.now(),last};
- RK.my=Object.assign({id:RK.uid},doc);const i=RK.all.findIndex(x=>x.id===RK.uid);if(i>=0)RK.all[i]=RK.my;else RK.all.push(RK.my);
+ RK.my=Object.assign({id:RK.uid},doc);const i=RK.all.findIndex(x=>x.id===RK.uid&&(RK.db!=='fb'||x.week===cw));if(i>=0)RK.all[i]=RK.my;else RK.all.push(RK.my);
  const rk=board(cw).findIndex(e=>e.id===RK.uid)+1;
  tst(`今週の自己ベスト ${size}cm！ ランキング ${rk}位`,'#7fd0ff');
- RK.q=RK.q.then(()=>RK.db.doc('rank/'+RK.uid).set(doc)).catch(()=>{});
+ rkPut(doc);
 }
 function claimReward(){
  if(!RK.ready||$('title').classList.contains('on'))return;
@@ -1002,7 +1014,7 @@ function renderRank(){
  $('rkGem').textContent=SV.gems||0;$('rkName').textContent=catName();$('rkIcon').src=iconSrc(myIcon());$('rkLeft').textContent=fmtLeft();
  document.querySelectorAll('#rkTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===RK.tab));
  const L=$('rkList');L.innerHTML='';
- if(RK.off||!RK.db){L.innerHTML='<p class="rknote"></p>';L.firstChild.textContent='ランキングに参加できません。Claudeにログインして、このゲームを開いてください（参加者として招待されている必要があります）。';return}
+ if(RK.off||!RK.db){L.innerHTML='<p class="rknote"></p>';L.firstChild.textContent='ランキングにつながりませんでした。インターネットにつながっているか確認して、あとでもう一度開いてください。';return}
  if(!RK.ready){L.innerHTML='<p class="rknote">読みこみ中…</p>';return}
  const w=RK.tab==='cur'?curWeek():lastWeekId(),bd=board(w);
  $('rkWeek').textContent=`${w.slice(5).replace('-','/')}〜 の週`;
@@ -1019,11 +1031,11 @@ document.querySelectorAll('#rkTabs button').forEach(b=>b.onclick=()=>{RK.tab=b.d
 function renderIconGrid(){const g=$('rkIconGrid');g.innerHTML='';
  const list=ICONS.map(x=>({k:x.k,src:x.src,name:x.name,ok:true})).concat(SP.map(sp=>({k:'sp'+String(sp.id).padStart(2,'0'),src:sp.img,name:sp.name,ok:!!SV.caught[sp.id]})));
  list.forEach(it=>{const b=document.createElement('button');b.title=it.ok?it.name:'まだ釣っていない';b.setAttribute('aria-label',it.ok?it.name:'まだ釣っていない');b.disabled=!it.ok;if(it.k===myIcon())b.className='on';const im=document.createElement('img');im.src=it.src;im.alt='';b.appendChild(im);
-  b.onclick=()=>{SV.icon=it.k;save();if(RK.db&&RK.my){const doc=Object.assign({},RK.my);delete doc.id;doc.icon=it.k;RK.my.icon=it.k;RK.q=RK.q.then(()=>RK.db.doc('rank/'+RK.uid).set(doc)).catch(()=>{})}snd(880,.1,'triangle',.05);renderRank();renderIconGrid()};g.appendChild(b)})}
+  b.onclick=()=>{SV.icon=it.k;save();if(RK.db&&RK.my){const doc=Object.assign({},RK.my);delete doc.id;doc.icon=it.k;RK.my.icon=it.k;rkPut(doc)}snd(880,.1,'triangle',.05);renderRank();renderIconGrid()};g.appendChild(b)})}
 $('rkIconB').onclick=()=>{const bx=$('rkIconBox');bx.hidden=!bx.hidden;if(!bx.hidden)renderIconGrid()};
 $('rkEdit').onclick=()=>{$('rkNameIn').value=catName();$('rkEditBox').hidden=false;$('rkNameIn').focus()};
 $('rkSave').onclick=()=>{const v=$('rkNameIn').value.trim().slice(0,10);if(!v)return;SV.catName=v;save();$('rkEditBox').hidden=true;
- if(RK.db&&RK.my){const doc=Object.assign({},RK.my);delete doc.id;doc.name=v;RK.my.name=v;RK.q=RK.q.then(()=>RK.db.doc('rank/'+RK.uid).set(doc)).catch(()=>{})}
+ if(RK.db&&RK.my){const doc=Object.assign({},RK.my);delete doc.id;doc.name=v;RK.my.name=v;rkPut(doc)}
  renderRank();refreshHud()};
 setTimeout(rankInit,0);
 
