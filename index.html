@@ -602,6 +602,8 @@ const stD=()=>{const st=ST();return st.steps?st.steps[odTier()]:st.D};
 const FIRST=STAGES.findIndex(s=>s.first);
 const oldPlayer=()=>SP.some(s=>s.c>=0&&s.c<4&&SV.caught[s.id]);
 const EVF={v:null};
+// 元日〜：あけましておめでとうの演出はここから（年末はお正月イベントでも出さない）
+function isShogatsu(){if(EVF.v==='ny')return true;const d=new Date();return evNow()==='ny'&&d.getMonth()===0}
 function evNow(){if(EVF.v)return EVF.v;const d=new Date(),m=d.getMonth()+1,dd=d.getDate();if(m===12&&dd<=25)return'xmas';if((m===12&&dd>=26)||(m===1&&dd<=15))return'ny';return null}
 const evSpMatch=sp=>{const e=sp.c===7?'xmas':sp.c===6?'ny':null;if(e&&evGear(e)>0)return true;const t=tourActive();return !!(t&&t.filter==='c'+sp.c&&tourGear()>0)};
 const evGear=e=>{let n=0;if(curRod().ev===e)n+=2;if(curLure().ev===e)n+=1;return n};
@@ -1025,7 +1027,7 @@ function draw(){
  particles.forEach(p=>{c.fillStyle=p.col;c.globalAlpha=1-p.t/1.2;star(c,p.x,p.y,4,4,.35);c.fill();c.globalAlpha=1});
  if(FLY){const k=Math.min(1,(gt-FLY.t0)/1.8),e=k*k*(3-2*k),x=FLY.x0+(FLY.x1-FLY.x0)*e+Math.sin(k*Math.PI)*W*.12,y=FLY.y0+(FLY.y1-FLY.y0)*e-Math.sin(k*Math.PI)*40;const col=FLY.sp.col==='rainbow'?'#ffd0f0':FLY.sp.col;
   glow(c,x,y,34,col,.9);glow(c,x,y,14,'#ffffff',.9);c.fillStyle='#fff';star(c,x,y,7,4,.35);c.fill();if(Math.random()<.6)particles.push({x,y,vx:(Math.random()-.5)*40,vy:Math.random()*40,t:.5,col});
-  if(k>=1){for(let i=0;i<24;i++)particles.push({x:FLY.x1,y:FLY.y1,vx:(Math.random()-.5)*180,vy:(Math.random()-.5)*180,t:.3,col});chime(5);bloomT=gt;const was=FLY;FLY=null;{const fc2=$('fightCat');fc2.src=evNow()==='ny'?'img/ev_sheep.webp':'img/cat_front.webp';fc2.classList.add('on');catImg.classList.add('hide');clearTimeout(failT);failT=setTimeout(()=>{fc2.classList.remove('on');catImg.classList.remove('hide')},2200)}if(TUT.on&&TUT.step===4)tutSet(5);}}
+  if(k>=1){for(let i=0;i<24;i++)particles.push({x:FLY.x1,y:FLY.y1,vx:(Math.random()-.5)*180,vy:(Math.random()-.5)*180,t:.3,col});chime(5);bloomT=gt;const was=FLY;FLY=null;{const fc2=$('fightCat');fc2.src=isShogatsu()?'img/ev_sheep.webp':'img/cat_front.webp';fc2.classList.add('on');catImg.classList.add('hide');clearTimeout(failT);failT=setTimeout(()=>{fc2.classList.remove('on');catImg.classList.remove('hide')},2200)}if(TUT.on&&TUT.step===4)tutSet(5);}}
  // 巻きゲージ
  if(state==='reel'&&reel){const R=reel,pulling=R.pull>0;const bw=Math.min(W-40,360),bx2=(W-bw)/2,y=16;
   c.fillStyle='rgba(10,10,30,.7)';c.fillRect(bx2-8,y-8,bw+16,58);
@@ -1433,7 +1435,8 @@ $('evPrev').onclick=()=>{EVF.v='ny';$('evOv').classList.remove('on');refreshEv()
 function evDaily(tries=0){const e=evNow();if(!e||EVF.v)return;if(document.querySelector('.ov.on,#title.on')||TUT.on||state!=='idle'){if(tries<20)setTimeout(()=>evDaily(tries+1),2500);return}
  const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(SV.evDay===today)return;SV.evDay=today;
  const yr=d.getMonth()===11?d.getFullYear()+1:d.getFullYear();let gems=10,img=EVD[e].img,title,text,board='';
- if(e==='ny'&&SV.otoshi!==yr){SV.otoshi=yr;gems=30;img='img/ev_sheep_board.webp';title='あけましておめでとう！';text=`お年玉にジェムを${gems}個どうぞ。ことしもいっぱい釣ろうね！`}
+ if(e==='ny'&&isShogatsu()&&SV.otoshiNY!==yr){SV.otoshiNY=yr;gems=30;img='img/ev_sheep_board.webp';title='あけましておめでとう！';text=`お年玉にジェムを${gems}個どうぞ。ことしもいっぱい釣ろうね！`}
+ else if(e==='ny'&&!isShogatsu()){img='img/cat_front.webp';title='年末のおくりもの';text=`きょうのログインボーナス：ジェム${gems}個（1/1にはお年玉もあるよ）`}
  else if(e==='ny'){title='お正月のおくりもの';text=`きょうのログインボーナス：ジェム${gems}個`}
  else{title='メリークリスマス！';text=`サンタねこからのプレゼント：ジェム${gems}個（12/25まで毎日もらえます）`}
  SV.gems=(SV.gems||0)+gems;save();refreshHud();$('epImg').src=img;$('epBoard').textContent=board;$('epBoard').style.whiteSpace='pre-line';$('epTitle').textContent=title;$('epText').textContent=text;$('evPop').classList.add('on');chime(6)}
@@ -1510,7 +1513,7 @@ if(!stageOk(SV.stage||0)){SV.stage=FIRST}
 SP.forEach(x=>img(x.img));img('img/cat_catch.webp');ensureQuests();renderQuests();refreshHud();resize();fillShadows();requestAnimationFrame(loop);
 try{new ResizeObserver(()=>{const r=$('cwrap').getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1)resize()}).observe($('cwrap'))}catch(e){}
 if(Object.keys(SV.caught).length)$('intro').classList.remove('on');
-{const d=new Date(),m=d.getMonth()+1;const k=evNow()==='ny'?'ny':m===12&&d.getDate()<=25?'xmas':m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter';
+{const d=new Date(),m=d.getMonth()+1;const k=isShogatsu()?'ny':m===12&&d.getDate()<=25?'xmas':m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter';
  if(k==='ny'){$('title').classList.add('xmas','ny');$('titleBg').src='img/bg_newyear.webp';$('titleImg').src='img/ev_kimono.webp'}else if(k==='xmas'){$('title').classList.add('xmas');$('titleBg').src='img/title_xmas_bg.webp';$('titleImg').src='img/title_xmas_cat.webp'}else $('titleImg').src=$('titleBg').src=`img/title_${k}.webp`;$('titleSea').textContent={ny:'お正月',xmas:'クリスマス',spring:'春',summer:'夏',autumn:'秋',winter:'冬'}[k];}
 $('title').onclick=()=>{$('title').classList.remove('on');setTimeout(claimReward,1200);setTimeout(()=>evDaily(),2600);setTimeout(()=>tourPopup(),3400);snd(660,.25,'sine',.06,990);if(!$('intro').classList.contains('on'))setTimeout(checkGifts,600)};
 }
