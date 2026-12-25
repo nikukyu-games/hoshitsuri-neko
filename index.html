@@ -96,14 +96,25 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #eqTabs button{flex:1;font:inherit;font-weight:800;font-size:15px;padding:8px;border-radius:14px;border:0;background:#e8e4ff;color:#3a3a6a}
 #eqTabs button.on{background:#2a2d55;color:#fff}
 #eqGrid{display:grid;grid-template-columns:1fr;gap:8px}
-#eqGrid .er{display:flex;align-items:center;gap:10px;background:#efecff;border-radius:14px;padding:8px 10px;border:3px solid transparent}
+#eqGrid .er{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#efecff;border-radius:14px;padding:8px 10px;border:3px solid transparent}
 #eqGrid .er.on{border-color:#ff8fb0;background:#fff0f6}
 #eqGrid .er img{width:56px;height:56px;object-fit:contain;flex:none}
 #eqGrid .er div{flex:1;font-size:12px;line-height:1.35;color:#4a4a70}
 #eqGrid .er b{display:block;font-size:15px;color:#22264a}
 #eqGrid .er .st{color:#e0a020}
 #eqGrid .er button{flex:none;font:inherit;font-weight:800;font-size:14px;padding:8px 14px;border-radius:14px;border:0;background:#ffd86b;color:#3a2a10;box-shadow:0 3px 0 #b8902a}
-#eqGrid .er.on button{background:#ddd;color:#777;box-shadow:none}
+#eqGrid .er.on>button{background:#ddd;color:#777;box-shadow:none}
+#eqGrid .er .lv{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#5a4a90}
+#eqGrid .er .lv .bar{flex:1;height:10px;border-radius:6px;background:#d8d2f4;overflow:hidden}#eqGrid .er .lv .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb86b,#ff6b9a)}
+#eqGrid .er .lv button{font-size:12px;padding:6px 10px;border-radius:12px;background:#9fe0b0;box-shadow:0 3px 0 #4aa070;color:#123a20}
+#eqGrid .er .lv button.evo{background:linear-gradient(180deg,#e8b8ff,#9a6aff);color:#fff;box-shadow:0 3px 0 #6040b0;animation:gpulse 1.6s ease-in-out infinite}
+#eqGrid .er .lv img.pv{width:34px;height:34px;object-fit:contain;flex:none;opacity:.55;filter:grayscale(.3)}
+#evoOv .fx{position:absolute;pointer-events:none;z-index:2}
+#evoOv .card.flash{animation:evoFlash .8s ease-out}@keyframes evoFlash{0%{box-shadow:0 0 0 0 #fff7a0;background:#fffbe0}40%{box-shadow:0 0 60px 30px #ffe680}100%{box-shadow:none}}
+#evoOv .card{text-align:center;width:min(100%,400px)}#evoOv .row{display:flex;align-items:center;justify-content:center;gap:8px}#evoOv .row img{width:120px;height:120px;object-fit:contain}#evoOv .row img.aft{width:170px;height:170px;filter:drop-shadow(0 0 10px #fff36a) drop-shadow(0 0 18px #ff8ff0);animation:evoIn 1s ease-out}@keyframes evoIn{0%{transform:scale(.3) rotate(-20deg);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+#eqGrid .er .lv button:disabled{background:#ddd;color:#999;box-shadow:none;animation:none}
+#eqGrid .er img.evo,#eqRod.evo,#eqLure.evo{filter:drop-shadow(0 0 6px #fff36a) drop-shadow(0 0 10px #ff8ff0)}
+#eqGrid .er.flash{animation:gflash .9s ease-out}@keyframes gflash{0%{background:#fff7a0;transform:scale(1.04)}100%{transform:none}}
 #catImg{transition:opacity .2s;position:absolute;left:0;top:0;pointer-events:none;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 #msg{position:absolute;left:0;right:0;top:40%;text-align:center;font-weight:800;font-size:24px;text-shadow:0 3px 0 #000,0 0 16px rgba(160,180,255,.9);opacity:0;transition:opacity .3s;pointer-events:none;padding:0 12px}
 #msg.on{opacity:1}
@@ -303,9 +314,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
  <div id="eqTabs" style="display:flex;gap:8px"><button data-m="rod" class="on">竿</button><button data-m="lure">ルアー</button></div>
  <p id="eqNow" style="margin:0;font-size:13px;color:#6a6690;text-align:center"></p>
  <p id="eqEnv"></p>
+ <p style="margin:0;font-size:12px;line-height:1.5;color:#5a4a90;background:#f0eaff;border-radius:12px;padding:6px 10px">🔧 コインで「強化」するとLv.10まで強くなります（特長がLv10で約1.6倍）。Lv.10になったら「進化」！ ガチャのかぶり1こ（なければジェム）とコインで「・改」になり、さらに強く、とくいな釣り場の相性もアップします。</p>
  <div id="eqGrid"></div>
  <button id="eqGacha" class="btn sub">ガチャで増やす</button>
 </div></div>
+<div class="ov" id="evoOv"><div class="card"><h2 style="margin:0">✨ 進化した！ ✨</h2><div class="row" style="position:relative"><img id="evoB" alt=""><b style="font-size:28px">→</b><span style="position:relative;display:inline-block"><img id="evoA" class="aft" alt=""><img id="evoFx1" class="fx" alt="" style="left:-60%;top:-30%;width:220%"></span><img id="evoFx2" class="fx" alt="" style="left:-5%;top:10%;width:110%"></div><b id="evoN" style="font-size:18px;color:#7a40c0"></b><p style="margin:0;font-size:13px;line-height:1.6">能力がさらにアップ！ コインとレアも+10%、とくいな釣り場との相性もアップしました。</p><button class="btn" id="evoOk">やったね！</button></div></div>
 <div class="ov" id="schOv"><div class="card">
  <div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">📅 大会スケジュール</h2><button id="schClose" class="btn sub">とじる</button></div>
  <div id="schList" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -502,7 +515,7 @@ const LURES=[
  ['santahat','サンタぼうしミノー',3,{coin:1.3},'クリスマス限定。クリスマスの子が釣れやすい。コインがふえる','xmas'],['yukiminnow','ゆきのミノー',3,{ten:.8,win:1.2},'クリスマス限定。クリスマスの子が釣れやすい。糸が強く、あわせやすい','xmas'],['hiiragi','ひいらぎミノー',2,{bite:.75},'クリスマス限定。クリスマスの子が釣れやすい。食いつきが早い','xmas'],
  ['kohaku','紅白たいルアー',3,{big:1.8},'お正月限定。お正月の子が釣れやすい。大物がよく出る','ny'],['daruma','だるまルアー',3,{ten:.75,pull:.85},'お正月限定。お正月の子が釣れやすい。ころんでも起きる。糸が強い','ny'],['maneki','まねきねこルアー',4,{coin:1.5,rare:1.3},'お正月限定。お正月の子が釣れやすい。福をまねく。コインとレアがふえる','ny'],
  ['hoshikan','ほしかんむりミノー',4,{rare:1.5,kira:2},'カウントダウン大会限定。12星座フィッシュが釣れやすい。レアとキラが出やすい','tour:countdown2026'],['kohakusakura','紅白さくらミノー',3,{big:1.6,win:1.2},'新春大会限定。めでタイが釣れやすい。大物が出やすく、あわせやすい','tour:shinshun2027'],['manekipaw','まねき肉球ミノー',4,{coin:1.5,bite:.75},'新春大会限定。めでタイが釣れやすい。コインがふえて、食いつきも早い','tour:shinshun2027']
-].map((a,i)=>({id:a[0],name:a[1],r:a[2],m:a[3],desc:a[4],img:`img/lure${String(i+1).padStart(2,'0')}.webp`,w:i===0?0:W_R[a[2]],ev:a[5]||null}));
+].map((a,i)=>({id:a[0],name:a[1],r:a[2],m:a[3],desc:a[4],img:`img/lure${String(i+1).padStart(2,'0')}.webp`,evo:`img/evo/lure${String(i+1).padStart(2,'0')}.webp`,w:i===0?0:W_R[a[2]],ev:a[5]||null}));
 const RODS=[
  ['wood','木の竿',1,{},'はじめから持っている竿'],['umi','うみの竿',2,{rad:1.3},'影が寄ってきやすい'],['sakurarod','さくらの竿',3,{win:1.5},'あわせの時間が長い'],['hane','はねかざりの竿',2,{reel:1.2},'巻くのが速い'],['koori','こおりの竿',4,{ten:.7,pull:.8},'糸がとても強く、あばれる時間も短い'],
  ['clover','クローバーの竿',2,{rare:1.3},'幸運。レアな影がふえる'],['himawari','ひまわりの竿',2,{coin:1.3},'もらえるコインがふえる'],['jara','にくきゅうの竿',3,{rad:1.45,bite:.8},'影がよく寄り、食いつきも早い'],['tenshi','てんしの竿',4,{win:1.5,reel:1.3},'あわせやすく、巻くのも速い'],['hoshikuzu','こうもりの竿',3,{pull:.65},'あばれる時間が短い'],
@@ -511,7 +524,7 @@ const RODS=[
  ['santa','サンタの竿',4,{coin:1.4,win:1.3},'クリスマス限定。クリスマスの子が釣れやすい。コインがふえて、あわせやすい','xmas'],['yukihana','ゆきの結晶の竿',4,{ten:.7,rare:1.3},'クリスマス限定。クリスマスの子が釣れやすい。糸がとても強く、レアもふえる','xmas'],['candy','キャンディケインの竿',3,{reel:1.25,bite:.85},'クリスマス限定。クリスマスの子が釣れやすい。巻くのが速い','xmas'],
  ['kagami','かがみもちの竿',4,{coin:1.5,nushi:1.4},'お正月限定。お正月の子が釣れやすい。コインがふえて、ぬしも現れやすい','ny'],['ougi','金のおうぎの竿',3,{win:1.4,rad:1.2},'お正月限定。お正月の子が釣れやすい。あわせやすく、影が寄る','ny'],['fukuzakura','福さくらの竿',5,{rare:1.6,kira:2,coin:1.3},'お正月限定。お正月の子が釣れやすい。福がいっぱい。レア・キラ・コインがふえる','ny'],
  ['hoshizuki','ほしづきの竿',4,{win:1.3,rare:1.3},'カウントダウン大会限定。12星座フィッシュが釣れやすい。あわせやすく、レアもふえる','tour:countdown2026'],['harusakura','はるさくらの竿',4,{win:1.4,coin:1.3},'新春大会限定。めでタイが釣れやすい。あわせやすく、コインもふえる','tour:shinshun2027'],['crystalniji','クリスタルにじの竿',5,{ten:.75,reel:1.3,rare:1.4,big:1.3},'大会限定（どの大会でもOK）。大会の魚が釣れやすい。糸が強く、巻くのも速い。大物とレアもふえる','tour:*']
-].map((a,i)=>({id:a[0],name:a[1],r:a[2],m:a[3],desc:a[4],img:`img/rod${String(i+1).padStart(2,'0')}.webp`,w:i===0?0:W_R[a[2]],ev:a[5]||null}));
+].map((a,i)=>({id:a[0],name:a[1],r:a[2],m:a[3],desc:a[4],img:`img/rod${String(i+1).padStart(2,'0')}.webp`,evo:`img/evo/rod${String(i+1).padStart(2,'0')}.webp`,w:i===0?0:W_R[a[2]],ev:a[5]||null}));
 const IMG={};function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i}return IMG[src]}
 const curLure=()=>LURES.find(l=>l.id===SV.equip)||LURES[0],curRod=()=>RODS.find(r=>r.id===SV.rod)||RODS[0];
 const STAGES=[
@@ -571,7 +584,22 @@ const evOn=l=>!l.ev||l.ev===evNow()||(typeof l.ev==='string'&&l.ev.startsWith('t
 const stageOk=i=>{const st=STAGES[i];if(!st)return false;if(st.ev)return evNow()===st.ev;if(st.first)return true;if(st.lv)return rankOf(SV.xp)>=st.lv;return i===0?!!(SV.consGot.od1||oldPlayer()):(i<4?!!SV.cons[i-1]:i===4?MAINC.every(k=>SV.cons[k]):!!SV.caught[24])};
 const consOpen=c=>c>=5?false:stageOk(c);
 const bless=k=>GIFTS.slice(0,4).reduce((a,g,i)=>a*(SV.consGot&&SV.consGot[i]&&g.bless[k]||1),1)*(SV.consGot&&SV.consGot[4]&&GIFTS[5].bless[k]||1);
-const mod=k=>(curLure().m[k]||1)*(curRod().m[k]||1)*bless(k)*envMod(k);
+// ---- 竿・ルアーのレベルと進化 ----
+const GMAX=10;
+const gk=(L,isRod)=>(isRod?'r:':'l:')+L.id;
+const isRodItem=L=>RODS.includes(L);
+const glv=L=>((SV.glv||{})[gk(L,isRodItem(L))])||1;
+const gevo=L=>!!((SV.gevo||{})[gk(L,isRodItem(L))]);
+// 特長はレベルで強くなる（Lv10で約1.6倍）、進化でさらに強く
+function gstat(L,k){const lv=glv(L),ev=gevo(L),f=1+.07*(lv-1)+(ev?.35:0),b=L.m[k];let v=1;if(b)v=b>=1?1+(b-1)*f:Math.pow(b,f);
+ const n=lv-1+(ev?4:0);if(isRodItem(L)){if(k==='win')v*=1+.02*n;if(k==='ten')v*=1-.012*n}else{if(k==='bite')v*=1-.018*n;if(k==='rare')v*=1+.02*n}
+ if(ev&&(k==='coin'||k==='rare'))v*=1.1;return v}
+const gUpCost=L=>Math.round((50+40*L.r)*Math.pow(glv(L),1.45)/10)*10;
+const gEvoCost=L=>({coins:2000*L.r,gems:L.r>=4?30:50});
+const gDup=L=>Math.max(0,((isRodItem(L)?SV.rods:SV.lures)[L.id]||0)-1);
+const gImg=L=>gevo(L)?L.evo:L.img;
+const gName=L=>(gevo(L)?'✨':'')+L.name+(gevo(L)?'・改':'');
+const mod=k=>gstat(curLure(),k)*gstat(curRod(),k)*bless(k)*envMod(k);
 // ---- 釣り場のくせ と 竿・ルアーの相性 ----
 const ENV={
  nami:{i:'🌊',n:'波が高い',d:'魚があばれやすく、糸が切れやすい',bad:{pull:1.3,ten:1.2},good:'波に強い'},
@@ -588,7 +616,7 @@ const envOf=st=>STENV[(st||ST()).name]||[];
 const tagOf=g=>GTAG[g.id]||[];
 // 竿で6割、ルアーで4割、くせを打ち消す。両方そろうと「相性ボーナス」
 function envFit(st){const es=envOf(st);if(!es.length)return {es,c:[],score:1,both:0};const r=tagOf(curRod()),l=tagOf(curLure());
- const c=es.map(e=>Math.min(1,(r.includes(e)?.6:0)+(l.includes(e)?.4:0)));const score=c.reduce((a,b)=>a+b,0)/es.length;return {es,c,score,both:score>=.999}}
+ const c=es.map(e=>Math.min(1,(r.includes(e)?(gevo(curRod())?.8:.6):0)+(l.includes(e)?(gevo(curLure())?.6:.4):0)));const score=c.reduce((a,b)=>a+b,0)/es.length;return {es,c,score,both:score>=.999}}
 // むずかしい釣り場ほど、くせが強く出る（はじめのほうはやさしめ）
 const envK=st=>Math.max(.35,Math.min(1,((st||ST()).D-.9)/1.2));
 function envMod(k){const f=envFit(),K=envK();let m=1;f.es.forEach((e,j)=>{const b=ENV[e].bad[k];if(b)m*=1+(b-1)*(1-f.c[j])*K});
@@ -943,10 +971,10 @@ function draw(){
  c.fillStyle='rgba(255,220,140,.9)';c.beginPath();c.arc(bx-55,by-30,6,0,7);c.fill();glow(c,bx-55,by-30,26,'#ffd080',.5);c.strokeStyle='#5a4030';c.lineWidth=2;c.beginPath();c.moveTo(bx-55,by-12);c.lineTo(bx-55,by-24);c.stroke()}
  {const cw=Math.max(62,Math.min(96,W*.21)),iw=cw*443/233,ih=iw*394/443;if(catImg.width!==Math.round(iw))catImg.width=Math.round(iw);catImg.style.transform=`translate(${bx-4-iw/2}px,${by-6-ih*383/394}px)`;CAT={top:by-6-ih*366/394,cw}}
  // 竿と糸
- const RD=curRod(),ri=img(RD.img),rw=CAT.cw*1.8,rh=ri.naturalWidth?rw*ri.naturalHeight/ri.naturalWidth:rw*.88,rl=bx+CAT.cw*.02,rt=by-2-rh;if(ri.complete&&ri.naturalWidth&&state!=='result')c.drawImage(ri,rl,rt,rw,rh);const tipx=rl+rw*.9,tipy=rt+rh*.04;if(RD.r>=4)glow(c,tipx,tipy,16,'#fff4c0',.5+.3*Math.sin(gt*3));
+ const RD=curRod(),ri=img(gImg(RD)),rw=CAT.cw*1.8,rh=ri.naturalWidth?rw*ri.naturalHeight/ri.naturalWidth:rw*.88,rl=bx+CAT.cw*.02,rt=by-2-rh;if(ri.complete&&ri.naturalWidth&&state!=='result')c.drawImage(ri,rl,rt,rw,rh);const tipx=rl+rw*.9,tipy=rt+rh*.04;if(RD.r>=4)glow(c,tipx,tipy,16,'#fff4c0',.5+.3*Math.sin(gt*3));
  if(lure&&state!=='result'){let lx,ly;if(state==='fly'){const t=lure.t;lx=lure.x0+(lure.x-lure.x0)*t;ly=lure.y0+(lure.y-lure.y0)*t-Math.sin(t*Math.PI)*90}else{lx=lure.x;ly=lure.y+lure.dip*6*sclOf(lure.y)+Math.sin(lure.bob*3)*1}
   const tension=reel?reel.ten:0;c.strokeStyle=tension>.75?`rgba(255,120,150,${.6+.4*Math.sin(gt*30)})`:'rgba(230,230,255,.7)';c.lineWidth=1;c.beginPath();c.moveTo(tipx,tipy);c.quadraticCurveTo((tipx+lx)/2,Math.max(tipy,ly)+(reel?-10:30)*(1-tension),lx,ly);c.stroke();
-  const sc=Math.max(.5,sclOf(ly));const LU=curLure(),li=img(LU.img);
+  const sc=Math.max(.5,sclOf(ly));const LU=curLure(),li=img(gImg(LU));
   if(state==='reel'&&reel){const s=reel.sp;const pulling=reel.pull>0;creature(c,s,lx-10*sc,ly+4+Math.sin(gt*(pulling?25:6))*3,(10+s.r*3)*sc,false,gt);c.fillStyle='rgba(5,6,15,.35)';c.fillRect(lx-30*sc,ly+4,60*sc,14*sc)}
   else if(li.complete&&li.naturalWidth){const lw=30*sc+6,lh=lw*li.naturalHeight/li.naturalWidth;c.drawImage(li,lx-lw*.2,ly-lh*.55,lw,lh)}
   if(state==='bite'){const nb=target&&target.nushi;c.fillStyle=nb?'#ff5f8f':'#ffd86b';c.font=`800 ${Math.round((nb?40:26)*sc+(nb?12:6))}px "M PLUS Rounded 1c",sans-serif`;c.textAlign='center';c.strokeStyle='#1a1030';c.lineWidth=4;const tx=nb?'今だ！':'！';c.strokeText(tx,lx,ly-16*sc);c.fillText(tx,lx,ly-16*sc);glow(c,lx,ly,nb?70:40,nb?'#ff8fb0':'#ffd86b',.6);if(nb){c.strokeStyle=`rgba(255,95,143,${.5+.4*Math.sin(gt*25)})`;c.lineWidth=6;c.strokeRect(3,3,W-6,H-6)}}
@@ -1095,6 +1123,7 @@ function openSch(){const L=$('schList');L.innerHTML='';const td=jstDay();
  const n=document.createElement('p');n.style.cssText='margin:0;font-size:12px;color:#8a86b0;text-align:center';n.textContent='日付は日本時間です。大会のごほうびは、終わったあと次にゲームを開いたときにもらえます。';L.appendChild(n);
  $('schOv').classList.add('on');snd(660,.15,'triangle',.05)}
 $('schBtn').onclick=()=>{if(state!=='idle')return;openSch()};
+$('evoOk').onclick=()=>$('evoOv').classList.remove('on');
 $('schClose').onclick=()=>$('schOv').classList.remove('on');
 $('rkSch').onclick=()=>{$('rankOv').classList.remove('on');openSch()};
 $('evSch').onclick=()=>{$('evOv').classList.remove('on');openSch()};
@@ -1322,14 +1351,29 @@ let eqm='rod';
 function renderEq(){const isRod=eqm==='rod',list=isRod?RODS:LURES,own=isRod?SV.rods:SV.lures,cur=isRod?SV.rod:SV.equip;
  document.querySelectorAll('#eqTabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===eqm));
  {const st=ST(),es=envOf(st),f=envFit(st),fm=fitMark(st);$('eqEnv').textContent=es.length?`${st.name}のくせ：${es.map(e=>`${ENV[e].i}${ENV[e].n}（${ENV[e].d}）`).join('／')}。 合う竿で6割、合うルアーで4割くせを打ち消せます。両方合うと相性◎でコイン・レア・キラがアップ！ いまの相性 ${fm.m}${fm.t}`:`${st.name}はくせのない釣り場。どの道具でもOK`}
- const c=list.find(x=>x.id===cur)||list[0];$('eqNow').textContent=`いま使っている${isRod?'竿':'ルアー'}：${c.name}　（持っている ${list.filter(l=>own[l.id]).length}/${list.length}）`;
+ const c=list.find(x=>x.id===cur)||list[0];$('eqNow').textContent=`いま使っている${isRod?'竿':'ルアー'}：${gName(c)} Lv.${glv(c)}　（持っている ${list.filter(l=>own[l.id]).length}/${list.length}）`;
  const g=$('eqGrid');g.innerHTML='';
  const es=envOf(),hit=L=>tagOf(L).filter(e=>es.includes(e)).length;list.filter(l=>own[l.id]).sort((a,b)=>(b.id===cur)-(a.id===cur)||hit(b)-hit(a)||b.r-a.r).forEach(L=>{const d=document.createElement('div');d.className='er'+(L.id===cur?' on':'');
-  const im=document.createElement('img');im.src=L.img;im.alt='';d.appendChild(im);
-  const t=document.createElement('div');t.innerHTML='<b></b><span class="st"></span><br><span></span><span class="tg"></span>';t.children[0].textContent=L.name;t.children[1].textContent='★'.repeat(L.r);t.children[3].textContent=L.desc;t.children[4].textContent=(hit(L)?'この釣り場に合う！ ':'')+tagTxt(L);if(hit(L))t.children[4].classList.add('hit');d.appendChild(t);
-  const bt=document.createElement('button');bt.textContent=L.id===cur?'使用中':'使う';bt.disabled=L.id===cur;bt.onclick=()=>{if(isRod)SV.rod=L.id;else SV.equip=L.id;save();snd(880,.12,'triangle',.06);renderEq();refreshEq();msg(`${L.name}にかえた`,1200)};d.appendChild(bt);g.appendChild(d)});
+  const im=document.createElement('img');im.src=gImg(L);im.alt='';if(gevo(L))im.className='evo';d.appendChild(im);
+  const t=document.createElement('div');t.innerHTML='<b></b><span class="st"></span><br><span></span><span class="tg"></span>';t.children[0].textContent=gName(L)+'  Lv.'+glv(L);t.children[1].textContent='★'.repeat(L.r);t.children[3].textContent=L.desc;t.children[4].textContent=(hit(L)?'この釣り場に合う！ ':'')+tagTxt(L);if(hit(L))t.children[4].classList.add('hit');d.appendChild(t);
+  const bt=document.createElement('button');bt.textContent=L.id===cur?'使用中':'使う';bt.disabled=L.id===cur;bt.onclick=()=>{if(isRod)SV.rod=L.id;else SV.equip=L.id;save();snd(880,.12,'triangle',.06);renderEq();refreshEq();msg(`${L.name}にかえた`,1200)};d.appendChild(bt);
+  d.appendChild(gLvRow(L,isRod,d));g.appendChild(d)});
+ if(eqFlash){const e=g.querySelector('[data-k="'+eqFlash+'"]');if(e)e.classList.add('flash');eqFlash=null}
 }
-function refreshEq(){$('eqRod').src=curRod().img;$('eqLure').src=curLure().img;const fm=fitMark(),b=$('eqFit');b.textContent=fm.m?'相性'+fm.m:'';b.className=fm.m==='◎'?'g':fm.m==='○'?'o':fm.m?'x':''}
+let eqFlash=null;
+function gLvRow(L,isRod,d){const k=gk(L,isRod);d.dataset.k=k;const lv=glv(L),ev=gevo(L),r=document.createElement('div');r.className='lv';
+ const lb=document.createElement('span');lb.textContent=ev?'進化ずみ':lv>=GMAX?'Lv.MAX':`Lv.${lv}`;r.appendChild(lb);
+ const bar=document.createElement('span');bar.className='bar';const fi=document.createElement('i');fi.style.width=(ev?100:lv/GMAX*100)+'%';bar.appendChild(fi);r.appendChild(bar);
+ const b=document.createElement('button');
+ if(ev){b.textContent='最大まで強くなった';b.disabled=true}
+ else if(lv<GMAX){const c=gUpCost(L);b.textContent=`強化 ${c}コイン`;b.disabled=SV.coins<c;
+  b.onclick=e=>{e.stopPropagation();if(SV.coins<c)return;SV.coins-=c;SV.glv=SV.glv||{};SV.glv[k]=lv+1;save();chime(3);eqFlash=k;$('coinN').textContent=SV.coins;renderEq();refreshEq();msg(`${L.name}が Lv.${lv+1} になった！`+(lv+1===GMAX?' 進化できるようになった！':''),1800)}}
+ else{const c=gEvoCost(L),dup=gDup(L),okG=(SV.gems||0)>=c.gems,ok=SV.coins>=c.coins&&(dup>=1||okG);b.className='evo';b.textContent=`進化 ${c.coins}コイン＋`+(dup>=1?'かぶり1こ':`${c.gems}ジェム`);b.disabled=!ok;
+  b.onclick=e=>{e.stopPropagation();if(!ok)return;SV.coins-=c.coins;if(dup>=1){const o=isRod?SV.rods:SV.lures;o[L.id]--}else SV.gems-=c.gems;SV.gevo=SV.gevo||{};SV.gevo[k]=1;save();chime(7);eqFlash=k;$('coinN').textContent=SV.coins;renderEq();refreshEq();refreshHud();
+   $('evoB').src=L.img;$('evoA').src=L.evo;$('evoA').style.animation='none';void $('evoA').offsetWidth;$('evoA').style.animation='';$('evoN').textContent=`${L.name}・改`;const t=Date.now();$('evoFx1').src='img/fx_sparkle1.gif?'+t;$('evoFx2').src='img/fx_sparkle2.gif?'+t;const cd=$('evoOv').querySelector('.card');cd.classList.remove('flash');void cd.offsetWidth;cd.classList.add('flash');$('evoOv').classList.add('on');[0,250,500].forEach((d,i)=>setTimeout(()=>chime(5+i),d))}}
+ if(!ev){const pv=document.createElement('img');pv.src=L.evo;pv.alt='進化後';pv.title='進化するとこうなる';pv.className='pv';r.appendChild(pv)}
+ r.appendChild(b);return r}
+function refreshEq(){$('eqRod').src=gImg(curRod());$('eqLure').src=gImg(curLure());$('eqRod').classList.toggle('evo',gevo(curRod()));$('eqLure').classList.toggle('evo',gevo(curLure()));const fm=fitMark(),b=$('eqFit');b.textContent=fm.m?'相性'+fm.m:'';b.className=fm.m==='◎'?'g':fm.m==='○'?'o':fm.m?'x':''}
 function envMsg(){const st=ST(),es=envOf(st);if(!es.length){msg(`${st.name}にやってきた`,2000);return}const fm=fitMark();msg(`${st.name}：${es.map(e=>ENV[e].i+ENV[e].n).join('・')}！ 道具の相性 ${fm.m}`,3200);refreshEq()}
 document.querySelectorAll('#eqTabs button').forEach(b=>b.onclick=()=>{eqm=b.dataset.m;renderEq()});
 $('eqBtn').onclick=()=>{if(state!=='idle')return;renderEq();$('eqOv').classList.add('on')};
@@ -1364,7 +1408,7 @@ function renderLures(){refreshEq();
  const list=isRod?RODS:LURES,own=isRod?SV.rods:SV.lures,cur=isRod?SV.rod:SV.equip;
  const g=$('lGrid');g.innerHTML='';
  [...list].sort((a,b)=>(!!b.ev)-(!!a.ev)).forEach(L=>{const has=own[L.id];if(!evOn(L)&&!has)return;const d=document.createElement('button');d.className='it'+(has?'':' no')+(cur===L.id?' on':'');
-  const im=document.createElement('img');im.src=L.img;im.alt='';im.className='thumb';if(!has)im.style.filter='brightness(0) opacity(.35)';
+  const im=document.createElement('img');im.src=has?gImg(L):L.img;im.alt='';im.className='thumb';if(!has)im.style.filter='brightness(0) opacity(.35)';
   d.appendChild(im);const tx=document.createElement('div');tx.innerHTML='<b></b><span class="s"></span><div></div>';tx.children[0].textContent=(L.ev?'【限定】':'')+(has?L.name+(cur===L.id?'（使用中）':'（タップで使う）'):'？？？');tx.children[1].textContent='★'.repeat(L.r);tx.children[2].textContent=has?L.desc+' ／ '+tagTxt(L):'ガチャで出るかも ／ '+tagTxt(L);d.appendChild(tx);
   if(has)d.onclick=()=>{if(isRod)SV.rod=L.id;else SV.equip=L.id;save();renderLures()};g.appendChild(d)});
  const UP=[['rod','リール','巻くのが速くなる'],['line','糸','糸が切れにくくなる'],['float','浮き','あわせの時間がのび、影が寄りやすい']];
