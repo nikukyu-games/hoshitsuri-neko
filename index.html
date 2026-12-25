@@ -70,6 +70,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #rkChip[hidden]~#schBtn{top:54px}
 body.starOn #evBtn,body.starOn #rkChip,body.starOn #schBtn{opacity:.18;pointer-events:none}
 #evBtn,#rkChip,#schBtn{transition:opacity .25s}
+#evoAd{width:100%;background:linear-gradient(135deg,#2a1f5e,#5a2f8a 55%,#a04a9a);color:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 0 18px rgba(200,140,255,.6);border:2px solid #ffd86b;animation:evoAdIn .6s ease-out}
+@keyframes evoAdIn{0%{transform:translateY(-12px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+#evoAd .eh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#evoAd .eh span{white-space:nowrap}#evoAd .eh b{font-size:16px;color:#ffe680;text-shadow:0 0 8px #ffb84a}#evoAd .eh span{font-size:11.5px;font-weight:800;background:#ff6b9a;border-radius:9px;padding:2px 8px}
+#evoAd .eb{display:flex;align-items:center;gap:4px}#evoAd .nv{flex:none;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:22px;width:28px;height:44px;border-radius:10px}
+#evoAd .es{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+#evoAd .ei{position:relative;display:flex;align-items:center;gap:2px;flex:none}#evoAd .ei img{width:40px;height:40px;object-fit:contain}#evoAd .ei img.aft{width:72px;height:72px;filter:drop-shadow(0 0 6px #fff36a) drop-shadow(0 0 10px #ff8ff0);animation:evoAdPop 1.8s ease-in-out infinite}
+@keyframes evoAdPop{50%{transform:scale(1.08) rotate(-3deg)}}
+#evoAd .ei .fx{position:absolute;left:30%;top:-10%;width:110%;pointer-events:none}
+#evoAd .et{min-width:0;font-size:12px;line-height:1.35;flex:1}#evoAd .dd{margin:2px 0 0;font-size:12px;line-height:1.45}#evoAd .tg{margin:1px 0 0;font-size:12px;color:#a8e0ff;font-weight:800}#evoAd .et b{display:block;font-size:14px;color:#ffe9a0}#evoAd .et span{color:#ffd040;font-size:11px}#evoAd .et p{margin:2px 0 0}#evoAd .et .tg{color:#a8e0ff;font-weight:800}
+#evoAd .ed{display:flex;justify-content:center;gap:5px;margin-top:4px}#evoAd .ed i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}#evoAd .ed i.on{background:#ffe680}
+#evoAd .en{margin:3px 0 0;font-size:10.5px;line-height:1.45;color:#e8dcff}
 #schBtn{position:absolute;right:8px;top:96px;z-index:2;background:rgba(20,16,50,.78);color:#fff;border:2px solid #9fd8ff;border-radius:14px;padding:4px 10px;font:inherit;font-size:12px;font-weight:800}
 #schOv .card{width:min(100%,480px);align-items:stretch;max-height:92vh;overflow-y:auto}
 .sch{background:#efecff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;border:3px solid transparent}
@@ -446,6 +457,14 @@ body.starOn #evBtn,body.starOn #rkChip,body.starOn #schBtn{opacity:.18;pointer-e
   <div class="gtop"><button class="btn sub" id="lBack">← 湖にもどる</button></div>
   <h2 id="gTitle">ルアーガチャ</h2>
   <div id="gTabs"><button data-m="lure" class="on">ルアー</button><button data-m="rod">釣り竿</button></div>
+  <div id="evoAd"><div class="eh"><b>✨ 進化できる！</b><span id="evoAdSub"></span></div>
+   <div class="eb"><button class="nv" id="evoAdP" aria-label="前へ">‹</button>
+    <div class="es"><div class="ei"><img id="evoAdB" alt=""><span>→</span><img id="evoAdA" class="aft" alt=""><img class="fx" src="img/fx_sparkle2.gif" alt=""></div>
+     <div class="et"><b id="evoAdN"></b><span id="evoAdR"></span></div></div>
+    <button class="nv" id="evoAdN2" aria-label="次へ">›</button></div>
+   <p id="evoAdD" class="dd"></p><p id="evoAdT" class="tg"></p>
+   <div class="ed" id="evoAdDots"></div>
+   <p class="en">ガチャで手に入れて、コインで Lv.10 まで強化すると「・改」に進化！ 能力・コイン・レアがアップし、とくいな釣り場との相性も強くなります。</p></div>
   <div class="cap"><img id="capB" src="img/gacha_lure_idle.gif" alt="ねこのガチャマシン"><div id="capGlow"></div><img id="capAnim" alt=""><img id="capImg" alt=""></div>
   <div id="gMsg">ルアーを変えると、釣れ方が変わります</div>
   <div class="row"><button class="btn" id="spinB">まわす</button><button class="btn" id="spinG" style="background:#c9a8ff;box-shadow:0 5px 0 #8a6cc8">ジェムでまわす</button><button class="btn sub" id="lClose">湖にもどる</button></div>
@@ -1452,7 +1471,20 @@ function doSpin(gem){
   $('gMsg').textContent=`${'★'.repeat(L.r)} ${L.name}！`+(isNew?((isRod?SV.rod:SV.equip)===L.id?' さっそく装備した':' 下の一覧から持ちかえられます'):` （かぶり：${back}コイン返ってきた）`);chime(L.r+1);spinning=false;machine(isRod,false);renderLures();refreshHud()},2800);
 }
 document.querySelectorAll('#gTabs button').forEach(b=>b.onclick=()=>{if(spinning)return;gm=b.dataset.m;$('gMsg').textContent=gm==='rod'?'竿を変えると、釣れやすさが変わります':'ルアーを変えると、釣れ方が変わります';renderLures()});
-$('bLure').onclick=()=>{if(state==='reel')return;$('lure').classList.add('on');bgmTick(0);$('gMsg').textContent=gm==='rod'?'竿を変えると、釣れやすさが変わります':'ルアーを変えると、釣れ方が変わります';renderLures()};
+// ---- ガチャ画面の「進化できる！」告知 ----
+const EA={list:[],i:0,t:null};
+function evoAdList(){const lim=[...RODS,...LURES].filter(l=>l.ev&&evOn(l));
+ if(lim.length){const t=tourActive(),e=evNow();const sub=t&&lim.some(l=>tourFit(l,t))?t.name+'の限定アイテム':e==='xmas'?'クリスマス限定アイテム':e==='ny'?'お正月限定アイテム':'期間限定アイテム';return {sub,list:lim.sort((a,b)=>b.r-a.r)}}
+ return {sub:'★4・★5のおすすめ',list:[...RODS,...LURES].filter(l=>!l.ev&&l.r>=4)}}
+function evoAdShow(i){const L=EA.list;if(!L.length){$('evoAd').hidden=true;return}EA.i=(i+L.length)%L.length;const it=L[EA.i];
+ $('evoAdB').src=it.img;$('evoAdA').src=it.evo;$('evoAdN').textContent=`${it.name}・改`;$('evoAdR').textContent=`${'★'.repeat(it.r)} ${isRodItem(it)?'竿':'ルアー'}`+((isRodItem(it)?SV.rods:SV.lures)[it.id]?`（持っている Lv.${glv(it)}）`:'');
+ $('evoAdD').textContent=it.desc;$('evoAdT').textContent='とくい：'+tagTxt(it)+(gevo(it)?'　✨進化ずみ':'');
+ const d=$('evoAdDots');d.innerHTML='';L.forEach((_,j)=>{const e=document.createElement('i');if(j===EA.i)e.className='on';d.appendChild(e)})}
+function evoAdStart(){const r=evoAdList();EA.list=r.list;$('evoAdSub').textContent=r.sub;$('evoAd').hidden=!EA.list.length;
+ const el=$('evoAd');el.style.animation='none';void el.offsetWidth;el.style.animation='';
+ const typ=gm==='rod';const k=EA.list.findIndex(l=>isRodItem(l)===typ);evoAdShow(k<0?0:k);clearInterval(EA.t);EA.t=setInterval(()=>{if(!$('lure').classList.contains('on')){clearInterval(EA.t);return}evoAdShow(EA.i+1)},4000)}
+$('evoAdP').onclick=()=>{evoAdShow(EA.i-1);clearInterval(EA.t)};$('evoAdN2').onclick=()=>{evoAdShow(EA.i+1);clearInterval(EA.t)};
+$('bLure').onclick=()=>{if(state==='reel')return;$('lure').classList.add('on');evoAdStart();bgmTick(0);$('gMsg').textContent=gm==='rod'?'竿を変えると、釣れやすさが変わります':'ルアーを変えると、釣れ方が変わります';renderLures()};
 $('lClose').onclick=$('lBack').onclick=()=>{$('lure').classList.remove('on');bgmTick(0)};
 $('lure').addEventListener('click',e=>{if(e.target===$('lure'))$('lure').classList.remove('on')});
 
