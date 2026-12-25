@@ -60,6 +60,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #rkBadge{position:absolute;top:-8px;right:-6px;background:#ff4f7f;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:10px;padding:2px 6px;border:2px solid #fff;display:none;white-space:nowrap}
 #rkBadge.on{display:block}
 #rkChip{position:absolute;right:8px;top:54px;z-index:2;display:flex;align-items:center;gap:4px;max-width:62%;background:rgba(20,16,50,.78);color:#ffe9a0;border:2px solid #ffd86b;border-radius:16px;padding:3px 10px 3px 4px;font:inherit;font-size:12px;font-weight:800;text-align:left;line-height:1.25}
+#schBtn{position:absolute;right:8px;top:96px;z-index:2;background:rgba(20,16,50,.78);color:#fff;border:2px solid #9fd8ff;border-radius:14px;padding:4px 10px;font:inherit;font-size:12px;font-weight:800}
+#schOv .card{width:min(100%,480px);align-items:stretch;max-height:92vh;overflow-y:auto}
+.sch{background:#efecff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;border:3px solid transparent}
+.sch.now{border-color:#ff8fb0;background:#fff0f5}.sch.end{opacity:.6}
+.sch .bn{width:100%;border-radius:12px;display:block}
+.sch .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sch .hd b{font-size:16px;color:#22264a}
+.sch .tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:9px;color:#fff;background:#8a86b0}.sch .tag.now{background:#e0407a}.sch .tag.soon{background:#2f8fd0}
+.sch .dt{font-size:13px;color:#5a5680;font-weight:700}.sch p{margin:0;font-size:12.5px;line-height:1.5;color:#4a4a70}
+.sch .ics{display:flex;flex-wrap:wrap;gap:4px}.sch .ics img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:10px}
+.sch h4{margin:2px 0 0;font-size:12px;color:#7a76a0}
 #rkChip img{width:26px;height:26px;object-fit:contain;flex:none}
 #rkChip.top{background:linear-gradient(180deg,#ff8fb0,#c0407a);color:#fff;animation:gpulse 1.6s ease-in-out infinite}
 #topOv .card{width:min(100%,400px)}
@@ -121,7 +131,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <button id="bHelp" aria-label="あそびかた（チュートリアルをもう一度）" style="padding:0 11px">？</button>
  </div>
  <div id="quests"></div>
- <div id="cwrap"><canvas id="cv"></canvas><button id="rkChip" hidden><img src="img/ui/medal1.webp" alt=""><span id="rkChipT"></span></button><button id="evBtn" hidden><img id="evBtnImg" alt=""><span id="evBtnT"></span></button><button id="eqBtn" aria-label="竿とルアーをえらぶ"><img id="eqRod" alt=""><img id="eqLure" alt=""><span>竿・ルアー</span><b id="eqFit"></b></button><img id="nushiFx" src="img/nushi_fx.gif" alt=""><img id="surpCat" src="img/cat_surprise.webp" alt="びっくりするねこ"><img id="catImg" src="img/cat_back.gif" alt="釣りをするねこの後ろ姿"><img id="fightCat" src="img/cat_reel1.webp" alt="竿を引くねこ"><div id="msg"></div><div id="tsts"></div></div>
+ <div id="cwrap"><canvas id="cv"></canvas><button id="rkChip" hidden><img src="img/ui/medal1.webp" alt=""><span id="rkChipT"></span></button><button id="evBtn" hidden><img id="evBtnImg" alt=""><span id="evBtnT"></span></button><button id="schBtn" aria-label="大会スケジュール">📅 大会スケジュール</button><button id="eqBtn" aria-label="竿とルアーをえらぶ"><img id="eqRod" alt=""><img id="eqLure" alt=""><span>竿・ルアー</span><b id="eqFit"></b></button><img id="nushiFx" src="img/nushi_fx.gif" alt=""><img id="surpCat" src="img/cat_surprise.webp" alt="びっくりするねこ"><img id="catImg" src="img/cat_back.gif" alt="釣りをするねこの後ろ姿"><img id="fightCat" src="img/cat_reel1.webp" alt="竿を引くねこ"><div id="msg"></div><div id="tsts"></div></div>
  <div id="bar"><button id="bStage">湖を<br>えらぶ</button><button id="bRank" class="bsm"><img src="img/ui/medal1.webp" alt="">ランキング<i id="rkBadge"></i></button><button id="bSave" class="bsm">セーブ</button><button id="act">湖をタップして投げる</button></div>
 </div>
 
@@ -241,7 +251,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="rkinfo" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><img id="rkIcon" class="rki big" alt="あなたのアイコン"><button id="rkIconB" style="background:#e6e2ff;color:#22264a;min-height:32px;padding:0 12px;font-size:13px;font-weight:800">アイコン変更</button>ねこの名前：<b id="rkName"></b>　<button id="rkEdit" style="background:#e6e2ff;color:#22264a;min-height:32px;padding:0 12px;font-size:13px;font-weight:800">変更</button>　持っているジェム<span class="gemi"></span><b id="rkGem">0</b></div>
   <div id="rkIconBox" hidden><div class="rkinfo">ねこのアイコン15種類はいつでも使えます。釣った生きものも、アイコンにできます。</div><div id="rkIconGrid"></div></div>
   <div id="rkEditBox" hidden><input id="rkNameIn" maxlength="10" aria-label="ねこの名前"><button class="btn" id="rkSave">保存</button></div>
-  <div id="rkTabs"><button data-t="cur" class="on">今週</button><button data-t="last">先週</button><button data-t="tour" id="rkTourTab" hidden>大会</button><span id="rkWeek" class="rkinfo" style="align-self:center"></span></div>
+  <div id="rkTabs"><button data-t="cur" class="on">今週</button><button data-t="last">先週</button><button data-t="tour" id="rkTourTab" hidden>大会</button><span id="rkWeek" class="rkinfo" style="align-self:center"></span><button id="rkSch" style="margin-left:auto;border:0;border-radius:12px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800;background:#d8f0ff;color:#1a4a7a">📅 予定</button></div>
   <div id="rkTourInfo" class="rkinfo" hidden></div>
   <div id="rkList"></div>
   <div id="rkMe"></div>
@@ -294,6 +304,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
  <div id="eqGrid"></div>
  <button id="eqGacha" class="btn sub">ガチャで増やす</button>
 </div></div>
+<div class="ov" id="schOv"><div class="card">
+ <div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">📅 大会スケジュール</h2><button id="schClose" class="btn sub">とじる</button></div>
+ <div id="schList" style="display:flex;flex-direction:column;gap:10px"></div>
+</div></div>
 <div class="ov" id="evOv"><div class="card">
  <img id="evImg" alt="" style="height:150px;width:auto;max-width:100%;object-fit:contain">
  <h2 id="evTitle" style="margin:0;text-align:center"></h2>
@@ -302,6 +316,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
  <div id="evItems"></div>
  <button class="btn" id="evGacha">ガチャを回す</button>
  <button class="btn sub" id="evStage" hidden>お正月の釣り場へ行く</button>
+ <button class="btn sub" id="evSch">📅 大会スケジュールを見る</button>
  <button class="btn sub" id="evClose">湖にもどる</button>
  <button id="evPrev" style="background:none;border:0;color:#8a86b0;font:inherit;font-size:12px;text-decoration:underline"></button>
 </div></div>
@@ -548,7 +563,7 @@ const EVF={v:null};
 function evNow(){if(EVF.v)return EVF.v;const d=new Date(),m=d.getMonth()+1,dd=d.getDate();if(m===12&&dd<=25)return'xmas';if((m===12&&dd>=26)||(m===1&&dd<=15))return'ny';return null}
 const evSpMatch=sp=>{const e=sp.c===7?'xmas':sp.c===6?'ny':null;if(e&&evGear(e)>0)return true;const t=tourActive();return !!(t&&t.filter==='c'+sp.c&&tourGear()>0)};
 const evGear=e=>{let n=0;if(curRod().ev===e)n+=2;if(curLure().ev===e)n+=1;return n};
-const tourFit=(l,t)=>!!(t&&l.ev&&(l.ev==='tour:*'||l.ev==='tour:'+t.id));
+const tourFit=(l,t)=>!!(t&&l.ev&&((l.ev==='tour:*'&&t.spawn)||l.ev==='tour:'+t.id));
 const tourGear=()=>{const t=tourActive();let n=0;if(tourFit(curRod(),t))n+=2;if(tourFit(curLure(),t))n+=1;return n};
 const evOn=l=>!l.ev||l.ev===evNow()||(typeof l.ev==='string'&&l.ev.startsWith('tour:')&&tourFit(l,tourActive()));
 const stageOk=i=>{const st=STAGES[i];if(!st)return false;if(st.ev)return evNow()===st.ev;if(st.first)return true;if(st.lv)return rankOf(SV.xp)>=st.lv;return i===0?!!(SV.consGot.od1||oldPlayer()):(i<4?!!SV.cons[i-1]:i===4?MAINC.every(k=>SV.cons[k]):!!SV.caught[24])};
@@ -998,12 +1013,12 @@ BGM.lastFrame=performance.now();setInterval(()=>{if(performance.now()-BGM.lastFr
 function refreshBgmBtn(){$('bBgm').classList.toggle('off',!bgmOn())}
 $('bBgm').onclick=()=>{SV.bgm=!bgmOn();save();refreshBgmBtn();bgmUnlock();msg(bgmOn()?'BGMをオンにした':'BGMをオフにした',1000)};
 refreshBgmBtn();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(W){update(dt);draw();tutTick();bgmTick(dt);{const h=state!=='idle';if(h!==evHid){evHid=h;$('evBtn').style.visibility=h?'hidden':'';$('rkChip').style.visibility=h?'hidden':''}}}}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(W){update(dt);draw();tutTick();bgmTick(dt);{const h=state!=='idle';if(h!==evHid){evHid=h;$('evBtn').style.visibility=h?'hidden':'';$('schBtn').style.visibility=h?'hidden':'';$('rkChip').style.visibility=h?'hidden':''}}}}
 let evHid=false;
 
 // ---- 入力 ----
 function press(x,y){
- if($('tourOv').classList.contains('on')||$('topOv').classList.contains('on')||$('evOv').classList.contains('on')||$('evPop').classList.contains('on')||$('eqOv').classList.contains('on')||$('saveOv').classList.contains('on')||$('title').classList.contains('on')||$('gift').classList.contains('on')||$('stages').classList.contains('on')||$('res').classList.contains('on')||$('lure').classList.contains('on')||$('dex').classList.contains('on')||$('intro').classList.contains('on'))return;
+ if($('schOv').classList.contains('on')||$('tourOv').classList.contains('on')||$('topOv').classList.contains('on')||$('evOv').classList.contains('on')||$('evPop').classList.contains('on')||$('eqOv').classList.contains('on')||$('saveOv').classList.contains('on')||$('title').classList.contains('on')||$('gift').classList.contains('on')||$('stages').classList.contains('on')||$('res').classList.contains('on')||$('lure').classList.contains('on')||$('dex').classList.contains('on')||$('intro').classList.contains('on'))return;
  if(x!=null&&ev&&Math.hypot(x-ev.x,y-ev.y)<50&&state!=='reel'){lastTap={x,y};catchStar();return}
  if(state==='idle'&&x!=null){let best=null,bd=60*(ST().big||1);shadows.forEach(sh=>{if(sh.mode!=='swim')return;const d=Math.hypot(sh.x-x,sh.y-y);if(d<bd){bd=d;best=sh}});if(best){cast(best.x,best.y)}else if(y>HZ){cast(x,Math.min(y,HZ+(WB-HZ)*.78))}else msg('水の上をタップしてね',1000)}
  else if(state==='bite'||(state==='wait'&&!(TUT.on&&x!=null)))hook();
@@ -1054,11 +1069,38 @@ function showTop(label,e,key){if($('topOv').classList.contains('on')&&RK.topLabe
 function tourPopup(tries=0){const t=tourActive();if(!t||!t.popup)return;SV.tourSeen=SV.tourSeen||{};if(SV.tourSeen[t.id])return;
  if(document.querySelector('.ov.on,#title.on')||TUT.on||state!=='idle'){if(tries<30)setTimeout(()=>tourPopup(tries+1),2500);return}
  SV.tourSeen[t.id]=1;save();$('tourImg').src=t.popup;$('tourTxt').textContent=`${t.name}（${md(t.from)}〜${md(t.to)}）開催中！ ${t.desc} ごほうび：1位 ${t.reward[0]}・2位 ${t.reward[1]}・3位 ${t.reward[2]} ジェム`;$('tourOv').classList.add('on');chime(6)}
+// ---- 大会スケジュール ----
+const EVSCH=[{k:'xmas',name:'クリスマスイベント',from:'2026-12-01',to:'2026-12-25',img:'img/title_xmas_cat.webp',desc:'どの湖にもクリスマスの子5種類がまぎれこみます。限定ガチャと毎日プレゼント（10ジェム）。',c:7},
+ {k:'ny',name:'お正月イベント',from:'2026-12-26',to:'2027-01-15',img:'img/ev_kimono.webp',desc:'お正月だけの釣り場「初日の出の富士の池」が開きます。限定ガチャとお年玉（30ジェム）。',c:6}];
+function schCard(o){const td=jstDay(),st=td<o.from?'soon':td>o.to?'end':'now';const d=document.createElement('div');d.className='sch '+st;
+ if(o.banner||o.img){const im=document.createElement('img');im.src=o.banner||o.img;im.alt='';im.className='bn';if(!o.banner){im.style.cssText='height:110px;width:auto;margin:0 auto;object-fit:contain'}d.appendChild(im)}
+ const hd=document.createElement('div');hd.className='hd';const tg=document.createElement('span');tg.className='tag '+st;tg.textContent=st==='now'?'開催中':st==='soon'?'これから':'終了';const nb=document.createElement('b');nb.textContent=o.name;hd.append(tg,nb);d.appendChild(hd);
+ const dt=document.createElement('div');dt.className='dt';dt.textContent=`${md(o.from)} 〜 ${md(o.to)}`+(st==='now'&&o.reward?`（${tourLeft(o)}）`:st==='soon'?`（あと${Math.ceil((new Date(o.from+'T00:00:00Z')-new Date(td+'T00:00:00Z'))/864e5)}日）`:'');d.appendChild(dt);
+ const p=document.createElement('p');p.textContent=o.desc;d.appendChild(p);
+ const c=o.filter&&o.filter!=='all'?+o.filter.slice(1):o.c;
+ if(c!=null){const h=document.createElement('h4');const sps=SP.filter(x=>x.c===c);h.textContent=`対象の魚（${sps.filter(x=>SV.caught[x.id]).length}/${sps.length}）`;d.appendChild(h);const ic=document.createElement('div');ic.className='ics';sps.forEach(x=>{const im=document.createElement('img');im.src=x.img;im.alt=x.name;im.title=SV.caught[x.id]?x.name:'？？？';if(!SV.caught[x.id]){im.style.filter='brightness(0) opacity(.4)';im.style.background='none'}ic.appendChild(im)});d.appendChild(ic)}
+ else if(o.filter==='all'){const h=document.createElement('h4');h.textContent='対象の魚：どの湖の子でもOK';d.appendChild(h)}
+ if(o.reward){const r=document.createElement('p');r.textContent=`ごほうび：1位 ${o.reward[0]}・2位 ${o.reward[1]}・3位 ${o.reward[2]}・4〜10位 20・参加 5 ジェム`+(o.comp?'　＋12種コンプリート報酬':'');r.style.fontWeight='700';d.appendChild(r)}
+ const gear=[...RODS,...LURES].filter(l=>o.reward?tourFit(l,o):l.ev===o.k);
+ if(gear.length){const h=document.createElement('h4');h.textContent='限定の竿・ルアー（期間中ガチャに登場）';d.appendChild(h);const ic=document.createElement('div');ic.className='ics';gear.forEach(l=>{const im=document.createElement('img');im.src=l.img;im.alt=l.name;im.title=l.name+((SV.rods[l.id]||SV.lures[l.id])?'（持っている）':'');ic.appendChild(im)});d.appendChild(ic)}
+ if(st==='now'&&o.reward){const b=document.createElement('button');b.className='btn';b.textContent='大会ランキングを見る';b.onclick=()=>{$('schOv').classList.remove('on');RK.tab='tour';RK.tabSet=1;$('bRank').onclick()};d.appendChild(b)}
+ return d}
+function openSch(){const L=$('schList');L.innerHTML='';const td=jstDay();
+ const sec=(t,arr)=>{if(!arr.length)return;const h=document.createElement('h3');h.style.cssText='margin:4px 0 0;font-size:15px';h.textContent=t;L.appendChild(h);arr.forEach(o=>L.appendChild(schCard(o)))};
+ const old=d=>(new Date(td+'T00:00:00Z')-new Date(d+'T00:00:00Z'))>15*864e5;
+ sec('🏆 大会（ランキング）',TOURNEYS.filter(t=>!old(t.to)).sort((a,b)=>a.from<b.from?-1:1));
+ sec('🎉 季節イベント',EVSCH.filter(e=>!old(e.to)));
+ const n=document.createElement('p');n.style.cssText='margin:0;font-size:12px;color:#8a86b0;text-align:center';n.textContent='日付は日本時間です。大会のごほうびは、終わったあと次にゲームを開いたときにもらえます。';L.appendChild(n);
+ $('schOv').classList.add('on');snd(660,.15,'triangle',.05)}
+$('schBtn').onclick=()=>{if(state!=='idle')return;openSch()};
+$('schClose').onclick=()=>$('schOv').classList.remove('on');
+$('rkSch').onclick=()=>{$('rankOv').classList.remove('on');openSch()};
+$('evSch').onclick=()=>{$('evOv').classList.remove('on');openSch()};
 $('tourOk').onclick=()=>$('tourOv').classList.remove('on');
 $('tourGo').onclick=()=>{$('tourOv').classList.remove('on');RK.tab='tour';RK.tabSet=1;$('bRank').onclick()};
 $('topOk').onclick=()=>{$('topOv').classList.remove('on');RK.topLabel=RK.topKey=null};
 $('topRk').onclick=()=>{$('topOv').classList.remove('on');RK.tab=RK.topKey&&RK.topKey.startsWith('t_')?'tour':'cur';RK.tabSet=1;RK.topLabel=RK.topKey=null;$('bRank').onclick()};
-function refreshRankUI(){const chip=$('rkChip'),badge=$('rkBadge');if(!RK.ready||RK.off){chip.hidden=true;badge.classList.remove('on');return}
+function refreshRankUI(){const chip=$('rkChip'),badge=$('rkBadge');setTimeout(()=>{$('schBtn').style.top=chip.hidden?'54px':'96px'},0);if(!RK.ready||RK.off){chip.hidden=true;badge.classList.remove('on');return}
  const t=tourActive(),key=t?tourKey(t):curWeek(),{i,bd}=myRankIn(key),lead=bd[0];
  badge.textContent=i>=0?`${i+1}位`:'';badge.classList.toggle('on',i>=0);
  chip.hidden=state!=='idle';chip.classList.toggle('top',i===0);
