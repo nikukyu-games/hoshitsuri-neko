@@ -68,6 +68,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #rkChip{position:absolute;right:8px;top:54px;z-index:2;display:flex;align-items:center;gap:4px;max-width:62%;background:rgba(20,16,50,.78);color:#ffe9a0;border:2px solid #ffd86b;border-radius:16px;padding:3px 10px 3px 4px;font:inherit;font-size:12px;font-weight:800;text-align:left;line-height:1.25}
 [hidden]{display:none!important}
 #rkChip[hidden]~#schBtn{top:54px}
+body.starOn #evBtn,body.starOn #rkChip,body.starOn #schBtn{opacity:.18;pointer-events:none}
+#evBtn,#rkChip,#schBtn{transition:opacity .25s}
 #schBtn{position:absolute;right:8px;top:96px;z-index:2;background:rgba(20,16,50,.78);color:#fff;border:2px solid #9fd8ff;border-radius:14px;padding:4px 10px;font:inherit;font-size:12px;font-weight:800}
 #schOv .card{width:min(100%,480px);align-items:stretch;max-height:92vh;overflow-y:auto}
 .sch{background:#efecff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;border:3px solid transparent}
@@ -771,7 +773,8 @@ function addXp(n){const before=rankOf(SV.xp);SV.xp+=n;const after=rankOf(SV.xp);
 let pendingRank=null;
 
 // ---- 流れ星・ぬし ----
-function spawnStar(){const fromL=Math.random()<.5;ev={x:fromL?-20:W+20,y:HZ*(.1+Math.random()*.35),vx:(fromL?1:-1)*(W/2.6),vy:HZ*.12,t:0}}
+let starOnS=false;
+function spawnStar(){const fromL=Math.random()<.5;ev={x:fromL?-20:W+20,y:HZ*(.18+Math.random()*.32),vx:(fromL?1:-1)*(W/2.6),vy:HZ*.12,t:0}}
 function catchStar(){
  ev=null;const k=Math.random();snd(1320,.2,'sine',.07);setTimeout(()=>snd(1760,.3,'sine',.06),120);
  for(let i=0;i<20;i++)particles.push({x:lastTap.x,y:lastTap.y,vx:(Math.random()-.5)*200,vy:-Math.random()*150,t:0,col:'#fff4c0'});
@@ -1060,13 +1063,13 @@ BGM.lastFrame=performance.now();setInterval(()=>{if(performance.now()-BGM.lastFr
 function refreshBgmBtn(){$('bBgm').classList.toggle('off',!bgmOn())}
 $('bBgm').onclick=()=>{SV.bgm=!bgmOn();save();refreshBgmBtn();bgmUnlock();msg(bgmOn()?'BGMをオンにした':'BGMをオフにした',1000)};
 refreshBgmBtn();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(W){update(dt);draw();tutTick();bgmTick(dt);{const h=state!=='idle';if(h!==evHid){evHid=h;$('evBtn').style.visibility=h?'hidden':'';$('schBtn').style.visibility=h?'hidden':'';$('rkChip').style.visibility=h?'hidden':''}}}}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(W){update(dt);draw();tutTick();bgmTick(dt);{const so=!!ev;if(so!==starOnS){starOnS=so;document.body.classList.toggle('starOn',so)}}{const h=state!=='idle';if(h!==evHid){evHid=h;$('evBtn').style.visibility=h?'hidden':'';$('schBtn').style.visibility=h?'hidden':'';$('rkChip').style.visibility=h?'hidden':''}}}}
 let evHid=false;
 
 // ---- 入力 ----
 function press(x,y){
  if($('schOv').classList.contains('on')||$('tourOv').classList.contains('on')||$('topOv').classList.contains('on')||$('evOv').classList.contains('on')||$('evPop').classList.contains('on')||$('eqOv').classList.contains('on')||$('saveOv').classList.contains('on')||$('title').classList.contains('on')||$('gift').classList.contains('on')||$('stages').classList.contains('on')||$('res').classList.contains('on')||$('lure').classList.contains('on')||$('dex').classList.contains('on')||$('intro').classList.contains('on'))return;
- if(x!=null&&ev&&Math.hypot(x-ev.x,y-ev.y)<50&&state!=='reel'){lastTap={x,y};catchStar();return}
+ if(x!=null&&ev&&Math.hypot(x-ev.x,y-ev.y)<64&&state!=='reel'){lastTap={x,y};catchStar();return}
  if(state==='idle'&&x!=null){let best=null,bd=60*(ST().big||1);shadows.forEach(sh=>{if(sh.mode!=='swim')return;const d=Math.hypot(sh.x-x,sh.y-y);if(d<bd){bd=d;best=sh}});if(best){cast(best.x,best.y)}else if(y>HZ){cast(x,Math.min(y,HZ+(WB-HZ)*.78))}else msg('水の上をタップしてね',1000)}
  else if(state==='bite'||(state==='wait'&&!(TUT.on&&x!=null)))hook();
  else if(state==='reel'){hold=true;$('act').classList.add('down')}
