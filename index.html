@@ -14,6 +14,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button,canvas,img,#act,#bar,#cwrap{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 input{-webkit-user-select:text;user-select:text}
+button,.ov,.card,#main,#hud,#bar,#quests{touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:16px;min-height:44px}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btn{background:var(--acc);color:#3a2a10;font-weight:800;padding:10px 22px;box-shadow:0 5px 0 #b8902a}
@@ -35,8 +36,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #main{position:fixed;left:0;right:0;top:0;height:100%;height:100dvh;display:flex;flex-direction:column;align-items:center}
 #hud,#quests,#bar{flex:none}
 #hud{width:100%;max-width:560px;display:flex;align-items:center;gap:8px;padding:8px 10px;height:56px}
-#hud h1{margin:0;font-size:20px;line-height:1;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
-@media (max-width:420px){#hud h1{font-size:17px}#hud button{padding:0 9px}#hud{gap:6px}}
+#hud h1{margin:0;font-size:15px;line-height:1.1;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud h1 #lvT{display:block;overflow:hidden;text-overflow:ellipsis}
+#hud .coin{flex:none;font-size:15px;gap:4px}#hud .coin i{width:20px;height:20px}
+#hud #bDex{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:0 9px}#hud #bDex small{font-size:10.5px;font-weight:700;opacity:.85}
+#hud #bBgm,#hud #bHelp{padding:0 9px!important;flex:none}#hud button{flex:none}
+@media (max-width:420px){#hud h1{font-size:13.5px}#hud button{padding:0 8px}#hud{gap:5px;padding:8px 8px}#hud #bBgm,#hud #bHelp{padding:0 7px!important}}
+@media (max-width:360px){#hud #bLure img{display:none}}
 #hud h1 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--sub);font-weight:500;margin-top:3px}
 #hud button{background:var(--bg2);padding:0 12px;font-size:14px;font-weight:800}
 #hud #bLure{position:relative;display:flex;align-items:center;gap:3px;background:linear-gradient(180deg,#ffe58a,#ffb84a);color:#5a2a00;box-shadow:0 3px 0 #b8702a,0 0 14px rgba(255,200,90,.75);animation:gpulse 1.6s ease-in-out infinite;padding:0 10px 0 6px}
@@ -136,7 +142,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 <div id="main">
  <div id="hud">
-  <h1>ほしつりねこ<small id="prog">星座 0/4 ・ 図鑑 0/35</small></h1>
+  <h1><span id="lvT">Lv1</span><small id="prog"></small></h1>
   <span class="coin"><i></i><b id="coinN">0</b></span>
   <button id="bLure"><img src="img/ui/gem.webp" alt="">ガチャ<i id="gBadge"></i></button>
   <button id="bDex">星図</button>
@@ -861,7 +867,18 @@ function showRes(){
  if(r.consNew>=0)bloomT=gt;
  refreshHud();
 }
-function refreshHud(){refreshEq();if(typeof refreshEv==='function')refreshEv();{const b=$('gBadge');const t=(SV.free||SV.freeRod)?'無料':(SV.gems||0)>=5?'ジェム':SV.coins>=80?'回せる':'';b.textContent=t;b.classList.toggle('on',!!t)}const rk=rankOf(SV.xp);$('coinN').textContent=SV.coins;$('prog').textContent=`Lv${rk} ${titleOf(rk)} ・ ${ST().name}`;$('bDex').textContent=`星図 ${Object.keys(SV.cons).length}/${CONS.length}`}
+function refreshHud(){refreshEq();if(typeof refreshEv==='function')refreshEv();{const b=$('gBadge');const t=(SV.free||SV.freeRod)?'無料':(SV.gems||0)>=5?'ジェム':SV.coins>=80?'回せる':'';b.textContent=t;b.classList.toggle('on',!!t)}const rk=rankOf(SV.xp);$('coinN').textContent=fmtC(SV.coins);$('lvT').textContent=`Lv${rk} ${titleOf(rk)}`;$('prog').textContent=ST().name;$('bDex').innerHTML='星図<small></small>';$('bDex').lastChild.textContent=`${Object.keys(SV.cons).length}/${CONS.length}`;$('coinN').textContent=fmtC(SV.coins)}
+// ---- 画面が拡大されたまま戻らないのを防ぐ（iPhone） ----
+(()=>{let lastT=0;
+ document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!(e.target.closest&&e.target.closest('input,textarea,#cv'))){e.preventDefault()}lastT=n},{passive:false});
+ ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+ const vm=document.querySelector('meta[name=viewport]'),base='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';
+ const fix=()=>{const vv=window.visualViewport;if(vv&&vv.scale>1.02&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){vm.setAttribute('content',base+',minimum-scale=1');setTimeout(()=>vm.setAttribute('content',base),60);window.scrollTo(0,0)}};
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>setTimeout(fix,250));
+ document.addEventListener('focusout',()=>setTimeout(fix,300));
+})();
+function fmtC(n){return n>=100000?(Math.floor(n/1000)/10)+'万':String(n)}
 
 // ---- ループ ----
 function update(dt){
@@ -1367,9 +1384,9 @@ function gLvRow(L,isRod,d){const k=gk(L,isRod);d.dataset.k=k;const lv=glv(L),ev=
  const b=document.createElement('button');
  if(ev){b.textContent='最大まで強くなった';b.disabled=true}
  else if(lv<GMAX){const c=gUpCost(L);b.textContent=`強化 ${c}コイン`;b.disabled=SV.coins<c;
-  b.onclick=e=>{e.stopPropagation();if(SV.coins<c)return;SV.coins-=c;SV.glv=SV.glv||{};SV.glv[k]=lv+1;save();chime(3);eqFlash=k;$('coinN').textContent=SV.coins;renderEq();refreshEq();msg(`${L.name}が Lv.${lv+1} になった！`+(lv+1===GMAX?' 進化できるようになった！':''),1800)}}
+  b.onclick=e=>{e.stopPropagation();if(SV.coins<c)return;SV.coins-=c;SV.glv=SV.glv||{};SV.glv[k]=lv+1;save();chime(3);eqFlash=k;$('coinN').textContent=fmtC(SV.coins);renderEq();refreshEq();msg(`${L.name}が Lv.${lv+1} になった！`+(lv+1===GMAX?' 進化できるようになった！':''),1800)}}
  else{const c=gEvoCost(L),dup=gDup(L),okG=(SV.gems||0)>=c.gems,ok=SV.coins>=c.coins&&(dup>=1||okG);b.className='evo';b.textContent=`進化 ${c.coins}コイン＋`+(dup>=1?'かぶり1こ':`${c.gems}ジェム`);b.disabled=!ok;
-  b.onclick=e=>{e.stopPropagation();if(!ok)return;SV.coins-=c.coins;if(dup>=1){const o=isRod?SV.rods:SV.lures;o[L.id]--}else SV.gems-=c.gems;SV.gevo=SV.gevo||{};SV.gevo[k]=1;save();chime(7);eqFlash=k;$('coinN').textContent=SV.coins;renderEq();refreshEq();refreshHud();
+  b.onclick=e=>{e.stopPropagation();if(!ok)return;SV.coins-=c.coins;if(dup>=1){const o=isRod?SV.rods:SV.lures;o[L.id]--}else SV.gems-=c.gems;SV.gevo=SV.gevo||{};SV.gevo[k]=1;save();chime(7);eqFlash=k;$('coinN').textContent=fmtC(SV.coins);renderEq();refreshEq();refreshHud();
    $('evoB').src=L.img;$('evoA').src=L.evo;$('evoA').style.animation='none';void $('evoA').offsetWidth;$('evoA').style.animation='';$('evoN').textContent=`${L.name}・改`;const t=Date.now();$('evoFx1').src='img/fx_sparkle1.gif?'+t;$('evoFx2').src='img/fx_sparkle2.gif?'+t;const cd=$('evoOv').querySelector('.card');cd.classList.remove('flash');void cd.offsetWidth;cd.classList.add('flash');$('evoOv').classList.add('on');[0,250,500].forEach((d,i)=>setTimeout(()=>chime(5+i),d))}}
  if(!ev){const pv=document.createElement('img');pv.src=L.evo;pv.alt='進化後';pv.title='進化するとこうなる';pv.className='pv';r.appendChild(pv)}
  r.appendChild(b);return r}
@@ -1415,7 +1432,7 @@ function renderLures(){refreshEq();
  const ug=$('uGrid');ug.innerHTML='';UP.forEach(([k,n,d])=>{const lv=SV.up[k],c2=Math.round(60*Math.pow(lv+1,1.6)),max=lv>=10;const bt=document.createElement('button');bt.className='it ub'+(max||SV.coins<c2?' no':'');
   bt.innerHTML='<b></b><div></div><span class="cost"></span>';bt.children[0].textContent=`${n} Lv${lv}`;bt.children[1].textContent=d;bt.children[2].textContent=max?'MAX':`強化 ${c2}コイン`;
   bt.onclick=()=>{if(max||SV.coins<c2)return;SV.coins-=c2;SV.up[k]++;save();snd(880,.15,'triangle',.06);$('gMsg').textContent=`${n}がLv${SV.up[k]}になった！`;renderLures();refreshHud()};ug.appendChild(bt)});
- $('coinN').textContent=SV.coins;
+ $('coinN').textContent=fmtC(SV.coins);
 }
 let spinning=false;
 function machine(isRod,spin){const src=`img/gacha_${isRod?'rod':'lure'}_${spin?'spin':'idle'}.gif`;const m=$('capB');if(!m.src.endsWith(src))m.src=src}
