@@ -536,8 +536,10 @@ const SP=[
  ['紅めでタイ',8,2,'fish','#ff6060'],['青めでタイ',8,2,'fish','#6090ff'],['桜めでタイ',8,3,'fish','#ff9fc8'],['金めでタイ',8,4,'fish','#ffd060'],['レインボーめでタイ王',8,5,'fish','rainbow'],
  ['おひつじ座のくるりんウオ',9,2,'fish','#ff6a6a'],['おうし座のつのブナ',9,2,'fish','#5ac060'],['ふたご座のなかよしウオ',9,2,'fish','#5a8aff'],['かに座のハサミウオ',9,2,'fish','#ff5040'],['しし座のたてがみウオ',9,3,'fish','#ffc040'],['おとめ座のはなかんむりウオ',9,3,'fish','#ff9fc8'],['てんびん座のおうかんウオ',9,3,'fish','#5a9aff'],['さそり座のしっぽウオ',9,3,'fish','#c070ff'],['いて座のゆみやウオ',9,4,'fish','#d070e0'],['やぎ座のふじやまウオ',9,4,'fish','#ffd060'],['みずがめ座のなみしぶきウオ',9,4,'fish','#60c0ff'],['うお座のすなどけい王',9,5,'fish','rainbow'],
  ['マグマコイ',10,2,'fish','#ff6a20'],['ようがんウナギ',10,3,'fish','#ff4a10'],['ほのおカサゴ',10,3,'fish','#ff8050'],['かざんダイ',10,4,'fish','#ff5040'],['マグマチョウザメ',10,4,'fish','#c04020'],['ようがんアンコウ',10,5,'fish','rainbow'],['ネオンベタ',11,2,'fish','#a080ff'],['いせきタツノオトシゴ',11,3,'fish','#ffd040'],['サンゴミノカサゴ',11,3,'fish','#ff9070'],['いせきウミガメ',11,4,'fish','#40b0a0'],['星空マンタ',11,4,'fish','#4080ff'],['古代シーラカンス',11,5,'fish','#3a6aa0'],['クリスタルアンコウ',11,5,'fish','rainbow'],
- ['さくらベタ',12,2,'fish','#ff9fc8'],['はねトビウオ',12,2,'fish','#a0c0ff'],['ランタンベタ',12,3,'fish','#c0a0ff'],['さくらクラゲ',12,3,'fish','#ffb0e0'],['コンパスマグロ',12,4,'fish','#5090ff'],['浮島マンタ',12,4,'fish','#80c0ff'],['いわしまウオ',12,4,'fish','#90a080'],['くもりゅう',12,5,'fish','#e0d0ff'],['天空クジラ',12,5,'fish','rainbow']
-].map((a,i)=>({id:i,name:a[0],c:a[1],r:a[2],type:a[3],col:a[4],img:`img/sp/sp${String(i).padStart(2,'0')}.webp`}));
+ ['さくらベタ',12,2,'fish','#ff9fc8'],['はねトビウオ',12,2,'fish','#a0c0ff'],['ランタンベタ',12,3,'fish','#c0a0ff'],['さくらクラゲ',12,3,'fish','#ffb0e0'],['コンパスマグロ',12,4,'fish','#5090ff'],['浮島マンタ',12,4,'fish','#80c0ff'],['いわしまウオ',12,4,'fish','#90a080'],['くもりゅう',12,5,'fish','#e0d0ff'],['天空クジラ',12,5,'fish','rainbow'],
+ ['ほうおうキンギョ',9,5,'fish','#ff7040',1,1.3],['こおりの水晶りゅう',9,5,'fish','#80b0ff',1,1.35],['つきよのきつねウオ',9,5,'fish','rainbow',1,1.4],
+ ['にじいろ姫ダイ',8,5,'fish','rainbow',1,1.3],['つきよのさくらダイ',8,5,'fish','#a070ff',1,1.35],['てんくう龍ダイ',8,5,'fish','#c0d8ff',1,1.4]
+].map((a,i)=>({id:i,name:a[0],c:a[1],r:a[2],type:a[3],col:a[4],x:a[5]||0,hard:a[6]||1,img:`img/sp/sp${String(i).padStart(2,'0')}.webp`}));
 const W_R=[0,10,7,4,2,.8];
 const LURES=[
  ['basic','いわしミノー',1,{},'はじめから持っているルアー'],['shima','しましまミノー',1,{bite:.8},'食いつきが少し早い'],['akaatama','あかあたまミノー',1,{win:1.15},'あわせの時間が少しのびる'],['holo','ホロミノー',2,{rare:1.3},'レアな影が少しふえる'],['ebi','エビルアー',1,{bite:.75},'食いつきが早い'],['ika','イカルアー',2,{ten:.85},'糸が切れにくい'],
@@ -621,7 +623,7 @@ const EVF={v:null};
 // 元日〜：あけましておめでとうの演出はここから（年末はお正月イベントでも出さない）
 function isShogatsu(){if(EVF.v==='ny')return true;const d=new Date();return evNow()==='ny'&&d.getMonth()===0}
 function evNow(){if(EVF.v)return EVF.v;const d=new Date(),m=d.getMonth()+1,dd=d.getDate();if(m===12&&dd<=25)return'xmas';if((m===12&&dd>=26)||(m===1&&dd<=15))return'ny';return null}
-const evSpMatch=sp=>{const e=sp.c===7?'xmas':sp.c===6?'ny':null;if(e&&evGear(e)>0)return true;const t=tourActive();return !!(t&&t.filter==='c'+sp.c&&tourGear()>0)};
+const evSpMatch=sp=>{if(sp.x)return false;const e=sp.c===7?'xmas':sp.c===6?'ny':null;if(e&&evGear(e)>0)return true;const t=tourActive();return !!(t&&t.filter==='c'+sp.c&&tourGear()>0)};
 const evGear=e=>{let n=0;if(curRod().ev===e)n+=2;if(curLure().ev===e)n+=1;return n};
 const tourFit=(l,t)=>!!(t&&l.ev&&((l.ev==='tour:*'&&t.spawn)||l.ev==='tour:'+t.id));
 const tourGear=()=>{const t=tourActive();let n=0;if(tourFit(curRod(),t))n+=2;if(tourFit(curLure(),t))n+=1;return n};
@@ -683,7 +685,7 @@ function normSV(){SV.up=Object.assign({rod:0,line:0,float:0},SV.up||{});SV.consG
 normSV();
 const eq=id=>SV.equip===id;
 const caughtN=()=>Object.keys(SV.caught).length;
-const consDone=c=>SP.filter(s=>s.c===c).every(s=>SV.caught[s.id]);
+const consDone=c=>SP.filter(s=>s.c===c&&!s.x).every(s=>SV.caught[s.id]);
 const allDone=()=>MAINC.every(i=>consDone(i));
 
 // ---- 音 ----
@@ -773,7 +775,7 @@ function rollSp(zone,minR){
  if(minR&&!w.some(v=>v>0)){w[minR]=1}
  let s=w.reduce((a,b)=>a+b,0),x=Math.random()*s,r=1;for(let i=1;i<=5;i++){x-=w[i];if(x<=0){r=i;break}}
  if(r===5&&zone===2&&ST().cons===-1&&Math.random()<.35)return SP[24];
- {const t=tourActive();if(t&&t.spawn&&!TUT.on&&!ST().first){const tc=+t.filter.slice(1),ch=t.spawn+evGear(evNow()||'ny')*.03+tourGear()*.06;if(Math.random()<ch){let xs=SP.filter(s=>s.c===tc);if(t.comp){const miss=xs.filter(s=>!SV.caught[s.id]);if(miss.length&&Math.random()<.5)xs=miss}let c=xs.filter(s=>s.r===r);if(!c.length)c=xs.filter(s=>s.r<=r&&s.r<5);if(!c.length)c=xs.slice(0,2);return c[Math.floor(Math.random()*c.length)]}}}
+ {const t=tourActive();if(t&&t.spawn&&!TUT.on&&!ST().first){const tc=+t.filter.slice(1),ch=t.spawn+evGear(evNow()||'ny')*.03+tourGear()*.06;if(Math.random()<ch){{const xr=SP.filter(s=>s.c===tc&&s.x);if(xr.length&&Math.random()<.07+tourGear()*.03)return xr[Math.floor(Math.random()*xr.length)]}let xs=SP.filter(s=>s.c===tc&&!s.x);if(t.comp){const miss=xs.filter(s=>!SV.caught[s.id]);if(miss.length&&Math.random()<.5)xs=miss}let c=xs.filter(s=>s.r===r);if(!c.length)c=xs.filter(s=>s.r<=r&&s.r<5);if(!c.length)c=xs.slice(0,2);return c[Math.floor(Math.random()*c.length)]}}}
  {const e=evNow();if(e==='xmas'&&!TUT.on&&!ST().first&&!ST().ev){const g=evGear('xmas');let ch=.08+g*.06;if(SP.every(s=>s.c!==7||SV.caught[s.id]))ch*=.5;if(Math.random()<ch){const xs=SP.filter(s=>s.c===7);let c=xs.filter(s=>s.r===r);if(!c.length)c=xs.filter(s=>s.r<=r);if(!c.length)c=xs;return c[Math.floor(Math.random()*c.length)]}}}
  const pool=stagePool(r);return pool[Math.floor(Math.random()*pool.length)];
 }
@@ -852,6 +854,8 @@ function startWait(){
  lure.nibbles=Math.floor(Math.random()*(mod('bite')<.8?2:4))+(best.nushi?1:0)+Math.max(0,Math.floor((stD()-1)*2*Math.random()));
  setAct('あわせる','hot');
 }
+// 超レア枠は湖の難しさに関係なく、魚ごとの手ごわさで決まる（強い道具でも効果に上限）
+const rE=()=>reel.sp.x?reel.sp.hard:stD()*reel.sp.hard;
 function hook(){
  if(state==='wait'){if(target){target.mode='flee';target.vx*=4;lose(`早すぎた…★${target.sp.r}の${target.nushi?'ぬし':'影'}だったのに`,false)}else{msg('まだ何もかかってないよ',1200);setTimeout(()=>{if(state==='wait')toIdle()},50)}return}
  if(state==='bite'){
@@ -942,15 +946,15 @@ function update(dt){
   if(lure.none){if(lure.timer<=0){msg('反応がない…影の近くをねらおう',1500);toIdle()}return}
   if(lure.timer<=0){
    if(lure.nibbles>0){lure.nibbles--;lure.dip=.35+Math.random()*.25;lure.timer=.5+Math.random()*1;snd(420,.05,'sine',.04);ripples.push({x:lure.x,y:lure.y,t:.5})}
-   else{state='bite';lure.dip=1;if(target.nushi){$('msg').classList.remove('on');if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}}lure.win=(.55-target.sp.r*.03+(target.nushi?.08:0))*(1+SV.up.float*.08)*mod('win')/(1+(stD()-1)*.45)*(TUT.on?2:1)*(evSpMatch(target.sp)?1.35:1);lure.win0=lure.win;snd(900,.12,'square',.06);ripples.push({x:lure.x,y:lure.y,t:0});if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}}}
+   else{state='bite';lure.dip=1;if(target.nushi){$('msg').classList.remove('on');if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}}lure.win=(.55-target.sp.r*.03-(target.sp.hard-1)*.12+(target.nushi?.08:0))*(target.sp.x?Math.min(1.3,(1+SV.up.float*.08)*mod('win')):(1+SV.up.float*.08)*mod('win'))/(1+((target.sp.x?target.sp.hard:stD())-1)*.45)*(TUT.on?2:1)*(evSpMatch(target.sp)?1.35:1);lure.win0=lure.win;snd(900,.12,'square',.06);ripples.push({x:lure.x,y:lure.y,t:0});if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}}}
   lure.dip=Math.max(0,lure.dip-dt*2);}
  else if(state==='bite'){lure.win-=dt;if(lure.win<=0){if(target){target.mode='flee';target.vx*=4}lose(`おそかった…★${target?target.sp.r:1}の${target&&target.nushi?'ぬし':'影'}だったのに`)}}
  else if(state==='reel'){const R=reel,r=R.r;
-  R.pullT-=dt;if(R.pullT<=0){if(R.pull>0){R.pull=0;R.pullT=(1.6-r*.15+Math.random()*1.2)/Math.pow(stD(),.6)}else{R.pull=(.5+r*.18+Math.random()*.4)*mod('pull')*(1+(stD()-1)*.3);R.pullT=R.pull;snd(160,.2,'triangle',.05);if(navigator.vibrate)try{navigator.vibrate(20)}catch(e){}}}
+  R.pullT-=dt;if(R.pullT<=0){if(R.pull>0){R.pull=0;R.pullT=(1.6-r*.15+Math.random()*1.2)/Math.pow(rE(),.6)}else{R.pull=(.5+r*.18+Math.random()*.4)*(reel.sp.x?Math.max(.85,mod('pull')):mod('pull'))*(1+(rE()-1)*.3);R.pullT=R.pull;snd(160,.2,'triangle',.05);if(navigator.vibrate)try{navigator.vibrate(20)}catch(e){}}}
   const pulling=R.pull>0;
-  const tmul=Math.max(.45,Math.max(.5,1-SV.up.line*.05)*mod('ten'));
-  const rs=Math.max(.06,.25-r*.025)*(1+SV.up.rod*.08)*mod('reel');
-  if(hold){R.ten+=(pulling?(.95+.14*r)*(1+(stD()-1)*.35):.3)*tmul*(TUT.on?.5:1)*(evSpMatch(reel.sp)?.75:1)*dt;R.d-=(pulling?.03:rs/(1+(stD()-1)*.3))*dt}
+  const tmul0=Math.max(.45,Math.max(.5,1-SV.up.line*.05)*mod('ten')),tmul=reel.sp.x?Math.max(.75,tmul0):tmul0;
+  const rs=Math.max(.06,.25-r*.025)*(reel.sp.x?Math.min(1.5,(1+SV.up.rod*.08)*mod('reel')):(1+SV.up.rod*.08)*mod('reel'));
+  if(hold){R.ten+=(pulling?(.95+.14*r)*(1+(rE()-1)*.35):.3)*tmul*(TUT.on?.5:1)*(evSpMatch(reel.sp)?.75:1)*dt;R.d-=(pulling?.03:rs/(1+(rE()-1)*.3))*dt}
   else{R.ten-=.55*dt;R.d+=(pulling?.13:.04)*dt}
   R.ten=Math.max(0,R.ten);
   if(R.ten>=1){lose('糸が切れた…');return}
@@ -1139,8 +1143,8 @@ const RK={db:null,uid:null,my:null,all:[],ready:false,off:false,q:Promise.resolv
 // ---- イベント大会（ここに足すと大会をふやせます。日付は日本時間・最終日をふくむ） ----
 const TOURNEYS=[
  {id:'xmas2026',name:'クリスマス大会',from:'2026-12-20',to:'2026-12-24',desc:'クリスマスの子（5種類）の中で、いちばん大きな1匹で競います。',filter:'c7',reward:[100,60,40]},
- {id:'countdown2026',name:'カウントダウン釣り大会',from:'2026-12-25',to:'2026-12-31',desc:'大会限定「12星座フィッシュ」（全12種）の中で、いちばん大きな1匹で競います。12種ぜんぶ釣ると12星座がよみがえり、コンプリート報酬（300ジェム・3000コイン・にじいろの竿・12星座マスターの証）がもらえます！ 限定の「ほしづきの竿」「ほしかんむりミノー」「クリスタルにじの竿」がガチャに登場。使うと12星座フィッシュが出やすく、釣りやすくなります。',filter:'c9',comp:1,spawn:.18,reward:[200,120,80],banner:'img/tour_countdown.webp',popup:'img/tour_countdown.webp'},
- {id:'shinshun2027',name:'新春釣り大会',from:'2027-01-01',to:'2027-01-07',desc:'大会限定魚「めでたい座のタイ」（全5種）の中で、いちばん大きな1匹で競います。超激レアのレインボーめでタイ王も登場！ 限定の「はるさくらの竿」「紅白さくらミノー」「まねき肉球ミノー」「クリスタルにじの竿」がガチャに登場。使うとめでタイが出やすく、釣りやすくなります。',filter:'c8',reward:[200,120,80],spawn:.15,banner:'img/tour_shinshun_fish.webp',popup:'img/tour_shinshun.webp'}
+ {id:'countdown2026',name:'カウントダウン釣り大会',from:'2026-12-25',to:'2026-12-31',desc:'大会限定「12星座フィッシュ」（全12種）の中で、いちばん大きな1匹で競います。まれに超レア枠の「ほうおうキンギョ」「こおりの水晶りゅう」「つきよのきつねウオ」も現れます（とても手ごわい！）。12種ぜんぶ釣ると12星座がよみがえり、コンプリート報酬（300ジェム・3000コイン・にじいろの竿・12星座マスターの証）がもらえます！ 限定の「ほしづきの竿」「ほしかんむりミノー」「クリスタルにじの竿」がガチャに登場。使うと12星座フィッシュが出やすく、釣りやすくなります。',filter:'c9',comp:1,spawn:.18,reward:[200,120,80],banner:'img/tour_countdown.webp',popup:'img/tour_countdown.webp'},
+ {id:'shinshun2027',name:'新春釣り大会',from:'2027-01-01',to:'2027-01-07',desc:'大会限定魚「めでたい座のタイ」（全5種）の中で、いちばん大きな1匹で競います。超激レアのレインボーめでタイ王も登場！ さらに、まれに超レア枠の「にじいろ姫ダイ」「つきよのさくらダイ」「てんくう龍ダイ」も現れます（とても手ごわい！）。 限定の「はるさくらの竿」「紅白さくらミノー」「まねき肉球ミノー」「クリスタルにじの竿」がガチャに登場。使うとめでタイが出やすく、釣りやすくなります。',filter:'c8',reward:[200,120,80],spawn:.15,banner:'img/tour_shinshun_fish.webp',popup:'img/tour_shinshun.webp'}
 ];
 const jstDay=()=>new Date(Date.now()+JST).toISOString().slice(0,10);
 const tourActive=()=>TOURNEYS.filter(t=>t.from<=jstDay()&&jstDay()<=t.to).sort((a,b)=>a.from<b.from?1:-1)[0]||null;
