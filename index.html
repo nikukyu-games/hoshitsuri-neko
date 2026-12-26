@@ -334,7 +334,7 @@ body.starOn #evBtn,body.starOn #rkChip,body.starOn #schBtn{opacity:.18;pointer-e
  <div id="eqTabs" style="display:flex;gap:8px"><button data-m="rod" class="on">竿</button><button data-m="lure">ルアー</button></div>
  <p id="eqNow" style="margin:0;font-size:13px;color:#6a6690;text-align:center"></p>
  <p id="eqEnv"></p>
- <p style="margin:0;font-size:12px;line-height:1.5;color:#5a4a90;background:#f0eaff;border-radius:12px;padding:6px 10px">🔧 コインで「強化」するとLv.10まで強くなります（特長がLv10で約1.6倍）。Lv.10になったら「進化」！ ガチャのかぶり1こ（なければジェム）とコインで「・改」になり、さらに強く、とくいな釣り場の相性もアップします。</p>
+ <p style="margin:0;font-size:12px;line-height:1.5;color:#5a4a90;background:#f0eaff;border-radius:12px;padding:6px 10px">🔧 コインで「強化」するとLv.10まで強くなります（特長がLv10で約1.6倍）。Lv.10になったら「進化」！ 進化した「・改」は、さらにLv.20まで強化できます。 ガチャのかぶり1こ（なければジェム）とコインで「・改」になり、さらに強く、とくいな釣り場の相性もアップします。</p>
  <div id="eqGrid"></div>
  <button id="eqGacha" class="btn sub">ガチャで増やす</button>
 </div></div>
@@ -633,13 +633,13 @@ const stageOk=i=>{const st=STAGES[i];if(!st)return false;if(st.from&&jday()<st.f
 const consOpen=c=>c>=5?false:stageOk(c);
 const bless=k=>GIFTS.slice(0,4).reduce((a,g,i)=>a*(SV.consGot&&SV.consGot[i]&&g.bless[k]||1),1)*(SV.consGot&&SV.consGot[4]&&GIFTS[5].bless[k]||1);
 // ---- 竿・ルアーのレベルと進化 ----
-const GMAX=10;
+const GMAX=10,GMAX2=20; // Lv10で進化、進化後はLv20まで強化できる
 const gk=(L,isRod)=>(isRod?'r:':'l:')+L.id;
 const isRodItem=L=>RODS.includes(L);
 const glv=L=>((SV.glv||{})[gk(L,isRodItem(L))])||1;
 const gevo=L=>!!((SV.gevo||{})[gk(L,isRodItem(L))]);
 // 特長はレベルで強くなる（Lv10で約1.6倍）、進化でさらに強く
-function gstat(L,k){const lv=glv(L),ev=gevo(L),f=1+.07*(lv-1)+(ev?.35:0),b=L.m[k];let v=1;if(b)v=b>=1?1+(b-1)*f:Math.pow(b,f);
+function gstat(L,k){const lv=glv(L),ev=gevo(L),f=1+.07*(Math.min(lv,10)-1)+.045*Math.max(0,lv-10)+(ev?.35:0),b=L.m[k];let v=1;if(b)v=b>=1?1+(b-1)*f:Math.pow(b,f);
  const n=lv-1+(ev?4:0);if(isRodItem(L)){if(k==='win')v*=1+.02*n;if(k==='ten')v*=1-.012*n}else{if(k==='bite')v*=1-.018*n;if(k==='rare')v*=1+.02*n}
  if(ev&&(k==='coin'||k==='rare'))v*=1.1;return v}
 const gUpCost=L=>Math.round((50+40*L.r)*Math.pow(glv(L),1.45)/10)*10;
@@ -1432,12 +1432,12 @@ function renderEq(){const isRod=eqm==='rod',list=isRod?RODS:LURES,own=isRod?SV.r
 }
 let eqFlash=null;
 function gLvRow(L,isRod,d){const k=gk(L,isRod);d.dataset.k=k;const lv=glv(L),ev=gevo(L),r=document.createElement('div');r.className='lv';
- const lb=document.createElement('span');lb.textContent=ev?'進化ずみ':lv>=GMAX?'Lv.MAX':`Lv.${lv}`;r.appendChild(lb);
- const bar=document.createElement('span');bar.className='bar';const fi=document.createElement('i');fi.style.width=(ev?100:lv/GMAX*100)+'%';bar.appendChild(fi);r.appendChild(bar);
+ const lb=document.createElement('span');lb.textContent=ev?(lv>=GMAX2?'改 Lv.MAX':`改 Lv.${lv}`):lv>=GMAX?'Lv.10':`Lv.${lv}`;r.appendChild(lb);
+ const bar=document.createElement('span');bar.className='bar';const fi=document.createElement('i');fi.style.width=(ev?(lv-GMAX)/(GMAX2-GMAX)*100:lv/GMAX*100)+'%';if(ev)fi.style.background='linear-gradient(90deg,#c08aff,#ff8ff0,#ffe680)';bar.appendChild(fi);r.appendChild(bar);
  const b=document.createElement('button');
- if(ev){b.textContent='最大まで強くなった';b.disabled=true}
- else if(lv<GMAX){const c=gUpCost(L);b.textContent=`強化 ${c}コイン`;b.disabled=SV.coins<c;
-  b.onclick=e=>{e.stopPropagation();if(SV.coins<c)return;SV.coins-=c;SV.glv=SV.glv||{};SV.glv[k]=lv+1;save();chime(3);eqFlash=k;$('coinN').textContent=fmtC(SV.coins);renderEq();refreshEq();msg(`${L.name}が Lv.${lv+1} になった！`+(lv+1===GMAX?' 進化できるようになった！':''),1800)}}
+ if(ev&&lv>=GMAX2){b.textContent='最大まで強くなった';b.disabled=true}
+ else if(lv<GMAX||(ev&&lv<GMAX2)){const c=gUpCost(L);b.textContent=`強化 ${c}コイン`;b.disabled=SV.coins<c;
+  b.onclick=e=>{e.stopPropagation();if(SV.coins<c)return;SV.coins-=c;SV.glv=SV.glv||{};SV.glv[k]=lv+1;save();chime(3);eqFlash=k;$('coinN').textContent=fmtC(SV.coins);renderEq();refreshEq();msg(`${gName(L)}が Lv.${lv+1} になった！`+(!ev&&lv+1===GMAX?' 進化できるようになった！':lv+1===GMAX2?' 最大レベル！':''),1800)}}
  else{const c=gEvoCost(L),dup=gDup(L),okG=(SV.gems||0)>=c.gems,ok=SV.coins>=c.coins&&(dup>=1||okG);b.className='evo';b.textContent=`進化 ${c.coins}コイン＋`+(dup>=1?'かぶり1こ':`${c.gems}ジェム`);b.disabled=!ok;
   b.onclick=e=>{e.stopPropagation();if(!ok)return;SV.coins-=c.coins;if(dup>=1){const o=isRod?SV.rods:SV.lures;o[L.id]--}else SV.gems-=c.gems;SV.gevo=SV.gevo||{};SV.gevo[k]=1;save();chime(7);eqFlash=k;$('coinN').textContent=fmtC(SV.coins);renderEq();refreshEq();refreshHud();
    $('evoB').src=L.img;$('evoA').src=L.evo;$('evoA').style.animation='none';void $('evoA').offsetWidth;$('evoA').style.animation='';$('evoN').textContent=`${L.name}・改`;const t=Date.now();$('evoFx1').src='img/fx_sparkle1.gif?'+t;$('evoFx2').src='img/fx_sparkle2.gif?'+t;const cd=$('evoOv').querySelector('.card');cd.classList.remove('flash');void cd.offsetWidth;cd.classList.add('flash');$('evoOv').classList.add('on');[0,250,500].forEach((d,i)=>setTimeout(()=>chime(5+i),d))}}
