@@ -826,7 +826,7 @@ function catchStar(){
  else if(k<.85){buff.rain=gt+30;shadows.forEach(s=>{if(!s.nushi&&s.mode==='swim')s.sp=rollSp(zoneOf(s.y))});msg('星の雨がふりはじめた！（30秒）',2200);chime(5)}
  else{buff.kira+=1;msg('ねがいごと：つぎの1匹はキラが出やすい！',2000)}
 }
-function surprise(){const e=$('surpCat');e.src=`img/cat_surprise.webp?r=${++biteN%2}`;e.classList.add('on');clearTimeout(surpT);surpT=setTimeout(()=>e.classList.remove('on'),1600)}
+function surprise(){const e=$('surpCat');e.src=`img/cat_surprise2.webp?r=${++biteN%2}`;e.classList.add('on');clearTimeout(surpT);surpT=setTimeout(()=>e.classList.remove('on'),1600)}
 function spawnNushi(){
  const y=HZ+(H-HZ)*(.1+Math.random()*.25),r=Math.random()<.7?4:5;const pool=stagePool(r);
  const sp=ST().cons===-1&&Math.random()<.4?SP[24]:pool[Math.floor(Math.random()*pool.length)];
